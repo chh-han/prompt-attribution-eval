@@ -1,0 +1,45 @@
+[project]
+name = "pa-tta"
+version = "0.1.0"
+description = "An exact ground truth for prompt attribution in text-to-audio generation, and the evaluation axes built on it"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Changheon Han", email = "gkspearow@gmail.com" }]
+dependencies = []
+
+# Three environments, because the stacks genuinely conflict: audiocraft pins one
+# transformers, PaSST pulls timm/torchvision which breaks it, and the spaCy
+# checkpoint needs transformers 4.x. Only `analysis` is needed to rebuild every
+# table in the paper, and it runs on a CPU. The two GPU environments are built by
+# bash/build_audiogenx_env_arm.sh and bash/build_passt_env_arm.sh.
+[dependency-groups]
+analysis = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "torch",
+    "spacy",
+    "en-core-web-sm",
+]
+dev = ["pytest"]
+
+[tool.uv]
+default-groups = ["analysis"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

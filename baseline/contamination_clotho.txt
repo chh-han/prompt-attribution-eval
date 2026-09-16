@@ -1,0 +1,17 @@
+clotho: contamination, D(v) > D(all), row deletion on both sides
+
+   |v|  median |v|/L    micro    macro   macro L>=10  captions    subsets
+     1          0.09    0.21%    0.24%         0.17%      1045      12013
+     2          0.18    0.56%    0.75%         0.55%      1045      67082
+     3          0.27    1.02%    1.63%         1.17%      1045     245334
+     4          0.36    1.61%    3.20%         2.23%      1045     667522
+     5          0.45    5.56%    5.67%         3.89%      1045      65872
+
+  by removed fraction, all sizes pooled
+       |v|/L    share    subsets
+     0.0-0.1    0.28%      12480
+     0.1-0.2    0.80%     231445
+     0.2-0.3    0.87%     483898
+     0.3-0.4    2.49%     257090
+     0.4-0.5    5.42%      55934
+     0.5-1.0   10.36%      16976

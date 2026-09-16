@@ -1,0 +1,65 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# self-contained venv + all redirected caches (never in $HOME)
+env/
+.venv/
+
+logs/
+*.log
+!logs/.gitkeep
+
+# data: audio, EnCodec tokens, targets live on disk via the `datasets` symlink;
+# keep only small text artifacts in the repo
+datasets
+
+# large binaries
+*.npy
+*.npz
+*.pt
+*.safetensors
+*.wav
+*.flac
+*.mp3
+
+# JoPA is a separate upstream clone with its own .git — keep in place, never track
+JoPA/
+
+.DS_Store
+.claude/
+*.swp
+*~
+
+# secrets
+.env
+
+# AudioGenX upstream clone (reference only, audiocraft-based)
+audiogenX/
+
+# results/ carries only what the paper needs: the per-caption scores every table
+# is rebuilt from. Anything larger than that lives outside the repository.
+results/**/*.npz
+results/**/*.pt
+results/**/*.png
+
+# build artefacts
+src/*.egg-info/
+
+# uv-managed analysis environment
+.venv/
+.uv-cache/
+
+# development-time symlinks to assets that are not redistributed here
+audiogenX
+env
+
+
+# reference/atman/ is CC BY-NC-SA 4.0 and is NOT redistributed by this
+# repository. `bash reference/fetch_atman.sh` downloads it here; keeping it
+# ignored is what stops the two licences from mixing.
+reference/atman/

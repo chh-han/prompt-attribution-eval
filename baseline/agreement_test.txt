@@ -1,0 +1,21 @@
+test: 995 captions, 59763 pairs
+
+  rho(random): seed0 +0.0104 | mean over 200 draws +0.0018 (SD 0.0148, range -0.0324..+0.0405)
+
+  attainment A = (rho - rho_random) / (rho_phi - rho_random), rho_random = mean of 200 draws
+  predictor                               SUM rho       A              95% CI  MEAN rho       A              95% CI     n   unit
+  phi (exact LOO)                          +0.9675  100.0%  [+0.965,+0.971]   +0.9675  100.0%  [+0.965,+0.971]   995   word
+  AtMan, target word only                  +0.9519   98.4%  [+0.949,+0.956]   +0.8983   92.8%  [+0.888,+0.905]   995  token
+  LOO, post-softmax mask                   +0.8725   90.2%  [+0.864,+0.883]   +0.8725   90.2%  [+0.864,+0.883]   995   word
+  AtMan, target word and its neighbours    +0.7818   80.8%  [+0.770,+0.800]   +0.7434   76.8%  [+0.727,+0.764]   995  token
+  AudioGenX                                +0.5519   57.0%  [+0.533,+0.579]   +0.4662   48.1%  [+0.443,+0.488]   995  token
+  Chefer                                   +0.4692   48.4%  [+0.447,+0.489]   +0.2991   30.8%  [+0.282,+0.334]   995  token
+  content                                  +0.3497   36.0%  [+0.332,+0.370]   +0.3497   36.0%  [+0.332,+0.370]   968   word
+  ntok                                     +0.3482   35.9%  [+0.309,+0.384]   +0.3482   35.9%  [+0.309,+0.384]   905   word
+  Grad-CAM-a                               +0.2673   27.5%  [+0.239,+0.295]   +0.1750   17.9%  [+0.143,+0.202]   994  token
+  Grad-CAM-e                               +0.2263   23.2%  [+0.198,+0.261]   +0.1564   16.0%  [+0.131,+0.195]   976  token
+  random                                   +0.0018    0.0%                     +0.0018    0.0%
+
+  Word-level predictors have no aggregation choice, so their two columns agree.
+  `sum` hands every token-level predictor a word-length signal for free; `ntok`
+  measures that signal on its own.

@@ -1,0 +1,13 @@
+clotho: 1045 captions, 245334 enumerated triples
+
+
+Truncation — reconstructing the enumerated triples
+  median |phi| 0.00125   |I2| 0.00021   |I3| 0.00005
+  |I2|/|phi| 0.171   |I3|/|phi| 0.038
+                     order 1   order 2   order 3
+  R2 overall          0.9288    0.9968    1.0000
+  R2 per caption      0.8823    0.9956    1.0000   (n=1045 captions with >=4 triples)
+  order 3 is exact by construction: max |D(jkl) - expansion| = 0.000e+00
+
+Additivity at order 2 — per-caption R2 of phi(j)+phi(k) vs D(j,k)
+  +0.9528 [+0.9463,+0.9574] (n=1045)

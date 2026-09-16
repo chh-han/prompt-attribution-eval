@@ -1,0 +1,49 @@
+$ env/venv/bin/python scripts/ctxcite_triples_analyze.py --pairs results/alti/ctxpairs_test_1000_fp32.json --triples results/alti/ctxtriples_test_*.json
+  pairs=1000 captions   triples=995 captions from 8 chunks
+
+==============================================================================
+(1) CONTAMINATION -- share of subsets with D(v) > D(all)
+
+   |v|   n subsets   vs arm-B all-rows   vs arm-A empty   median D(v)/D(all)
+     1       10064               0.80%            2.41%                0.019
+     2       59763               1.11%            2.53%                0.045
+     3      279425               1.15%            2.21%                0.065
+
+  the criterion is `ctxcite_subsetsize.py`'s, now exact and on the full
+  corpus. Its sampled |v|=4 / |v|=8 numbers stay the upper end of the curve.
+
+  by caption length (|v|=3, vs arm-B all-rows):
+           L         n    contam    |v|/L
+         3-7      5712    11.31%     0.48
+         8-9     12824     4.76%     0.35
+       10-11     20325     3.50%     0.28
+       12-14     35636     1.45%     0.23
+       15-99    204928     0.36%     0.13
+
+  by removed fraction |v|/L, all three sizes pooled:
+         |v|/L         n    contam
+       0.0-0.1     46317     0.11%
+       0.1-0.2    217860     0.46%
+       0.2-0.3     63854     2.25%
+       0.3-0.4     15002     4.99%
+       0.4-1.0      6219    11.79%
+
+==============================================================================
+(2) TRUNCATION -- what order 2 leaves on the table
+
+  median |phi|  = 0.00253  [0.00243, 0.00264]
+  median |I2|   = 0.00035  [0.00034, 0.00036]
+  median |I3|   = 0.00006  [0.00006, 0.00006]
+  |I2| / |phi| = 0.139
+  |I3| / |I2|  = 0.171
+  |I3| / |phi| = 0.024
+  I3 > 0       = 53.8%
+
+  predicting D(j,k,l) over 279425 triples:
+    order 1 (phi only)      R^2 = 0.9078
+    order 2 (phi + I2)      R^2 = 0.9948
+    order 3                 R^2 = 1.0000  (exact by construction)
+    order-2 residual / |D|  = 0.0080
+
+  per-caption median R^2 over 944 captions:  order 1 = 0.7526   order 2 = 0.9898
+EXIT=0

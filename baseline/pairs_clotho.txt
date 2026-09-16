@@ -1,0 +1,43 @@
+$ env/venv-tag/bin/python scripts/ctxcite_pairs_analyze.py --dataset clotho --file ctxpairs_clotho_1045_fp32.json
+==============================================================================
+A. SCORING against the exact LOO (phi)   captions=1045
+  predictor              all words          ntok==1 only
+  agx             +0.4154 (n=1045)      +0.4167 (n=1044)
+  content         +0.4124 (n=1045)      +0.3419 (n=1041)
+  ntok            +0.4352 (n=1023)                    --
+
+B. ADDITIVITY   pairs=67082
+  median |phi|                          = 0.00125
+  median |I|                            = 0.00021
+  median |I| / median |phi|             = 0.171
+  |I| / (|phi_j|+|phi_k|), median        = 0.057   p90 = 0.274
+  pairs where |I| > |phi_j|+|phi_k|      = 1.3%
+  additive model R^2 per caption, median = +0.953   (>0.9 in 71% of captions)
+  I > 0 overall                          = 60.4%
+
+C. INTERACTION STRUCTURE by POS pair (mean I, and share complementary)
+  pair                 n     mean I   median I    I>0
+  DET-NOUN          7250   +0.00024   +0.00006    59%
+  NOUN-VERB         5968   +0.00180   +0.00023    62%
+  ADP-NOUN          5445   +0.00014   +0.00003    55%
+  NOUN-NOUN         4817   +0.00134   +0.00018    57%
+  DET-VERB          3482   +0.00015   +0.00004    60%
+  ADP-DET           3207   +0.00019   +0.00004    66%
+  ADJ-NOUN          2550   +0.00070   +0.00012    60%
+  ADP-VERB          2543   +0.00017   +0.00003    58%
+  AUX-NOUN          2192   +0.00020   +0.00006    60%
+  CCONJ-NOUN        1830   -0.00004   +0.00001    51%
+  ADV-NOUN          1660   +0.00008   +0.00005    55%
+  ADJ-DET           1491   +0.00008   +0.00003    59%
+  DET-DET           1316   +0.00023   +0.00007    72%
+  AUX-VERB          1307   +0.00025   +0.00009    68%
+
+  by distance |j-k| (6 = 6 or more)
+  dist        n     mean I    I>0
+  1       10968   +0.00099    67%
+  2        9923   +0.00073    64%
+  3        8878   +0.00038    60%
+  4        7833   +0.00030    59%
+  5        6788   +0.00028    58%
+  6       22692   +0.00009    57%
+EXIT=0
