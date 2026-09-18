@@ -1,7 +1,7 @@
 """AtMan token scores on AudioGen -- the verified port.
 
 Gated by `tests/test_baseline_equivalence.py` (operator vs the authors' code,
-6/6) and `scripts/probe_atman_hook.py` (wiring on the real checkpoint, 4/4).
+6/6) and `gates/probe_atman_hook.py` (wiring on the real checkpoint, 4/4).
 Without both, this number does not carry the name.
 
 Two arms, because conceptual suppression is a defining part of the method but

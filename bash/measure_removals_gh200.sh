@@ -6,7 +6,7 @@
 #SBATCH -o logs/%x_%A_%a.log
 #SBATCH -e logs/%x_%A_%a.log
 #
-#   DATASET=test SIZE=4 sbatch --array=0-15 bash/measure_contamination_gh200.sh
+#   DATASET=test SIZE=4 sbatch --array=0-15 bash/measure_removals_gh200.sh
 set -uo pipefail
 PA_TTA_REPO="${PA_TTA_REPO:-${SLURM_SUBMIT_DIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)}}"
 source "$PA_TTA_REPO/bash/env.sh"

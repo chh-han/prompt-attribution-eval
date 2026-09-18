@@ -73,7 +73,7 @@ published numbers, before the library existed. The two agree.
 | agreement axis, both aggregation conventions, both samples | `table_agreement.py` |
 | the three removal-operator properties (differences of that table's rows) | `table_agreement.py` |
 | regeneration axis, both panels, seed floors | `table_regeneration.py` |
-| contamination by removal size and by caption length | `table_contamination.py` |
+| contamination by removal size and by removed fraction | `table_contamination.py` |
 | order-1/2/3 reconstruction, the Möbius check, additive R² | `table_expansion.py` |
 
 The AudioGenX row of the agreement table needs that method's explainer masks,

@@ -104,7 +104,7 @@ class AudioGenAdapter(AttributionModel):
             # MusicGen-medium is architecturally identical to AudioGen-medium
             # (48 layers, dim 1536, 24 heads, norm_first, no layer_scale, no
             # attention bias, delay pattern -- verified by
-            # scripts/musicgen_config_probe.py), and `Explainer` only touches
+            # measured separately on MusicGen, which this repository does not carry), and `Explainer` only touches
             # `frame_rate`, `compression_model` and `_prepare_tokens_and_attributes`,
             # which both expose. Sharing ONE adapter matters for the comparison:
             # any R_t difference between the models must not be a code difference.

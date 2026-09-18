@@ -193,38 +193,15 @@ class RemovalEffects:
             return 100 * float(np.mean([np.mean(v) for v in by_caption.values()]))
         raise ValueError(f"unknown weighting {weighting!r}")
 
-    def contamination_by_ratio(self, bins=((0, .1), (.1, .2), (.2, .3), (.3, .4), (.4, 1.))):
-        """Contamination against |v|/L, which is what it actually tracks.
-        Bins are half-open on the left, so a subset sitting exactly on a boundary
-        falls in the lower bin."""
-        out = {}
-        for lo, hi in bins:
-            hits, total = 0, 0
-            for size in (1, 2, 3):
-                for i, d in self._subsets(size):
-                    ratio = size / self.n_words(i)
-                    if lo < ratio <= hi:
-                        total += 1
-                        hits += d > self.full_removal(i)
-            out[(lo, hi)] = (100 * hits / total if total else float("nan"), total)
-        return out
-
-    def contamination_by_length(self, size: int = 3,
-                                buckets=((3, 7), (8, 9), (10, 11), (12, 14), (15, 99))):
-        """The same subsets, split by caption length: |v|=3 out of 8 words is a
-        harsher state than |v|=3 out of 20."""
-        out = {}
-        for lo, hi in buckets:
-            hits, total, lengths = 0, 0, []
-            for i, d in self._subsets(size):
-                L = self.n_words(i)
-                if lo <= L <= hi:
-                    total += 1
-                    lengths.append(L)
-                    hits += d > self.full_removal(i)
-            out[(lo, hi)] = (100 * hits / total if total else float("nan"), total,
-                             size / float(np.mean(lengths)) if lengths else float("nan"))
-        return out
+    # Two methods lived here, `contamination_by_ratio` and
+    # `contamination_by_length`, both unused. They implemented the |v|/L
+    # argument -- that contamination is really tracking the fraction of the
+    # prompt removed, so |v|=3 out of 8 words is a harsher state than 3 out of
+    # 20. It is retracted: within a fixed ratio, short captions are still worse.
+    # The ratio was a detour taken before size four could be enumerated
+    # directly, and `contamination(size, weighting)` above, measured at
+    # each size, is what replaced it. Removed rather than left dormant, because
+    # a reader finding them would reasonably take them for a live analysis.
 
     # -------------------------------------------------------------- additivity
 

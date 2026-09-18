@@ -5,8 +5,13 @@
 means the remaining words are not giving the model less information but worse
 information, so f(v) has stopped answering what those words contributed. Both
 sides use the same operator -- row deletion -- and no caption is filtered out,
-because contamination tracks the fraction of the prompt removed and a length
-filter silently removes the fractions that matter.
+because a length filter drops exactly the captions the rate is highest on and
+would report a smaller number for a reason that has nothing to do with removal.
+
+(An earlier draft justified that by saying contamination tracks |v|/L, the
+fraction of the prompt removed. It does not: within a fixed ratio, short
+captions are still worse. The ratio was a detour taken before size four could
+be enumerated directly, and enumerating it is what replaced the argument.)
 
 The drops are stored in `itertools.combinations(range(L), size)` order, so the
 subsets themselves need no space. Storing them is what lets the agreement axis
