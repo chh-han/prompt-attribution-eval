@@ -160,12 +160,18 @@ not be quoted side by side without saying which. The AudioGenX masks are soft:
 `[253 × J]` floats with thousands of distinct values per caption, with their own
 size per caption.
 
-## What this repository does not carry
+## What this repository does and does not carry
 
-Model weights, the AudioGen/EnCodec checkpoints, the fixed EnCodec targets, the
-AudioGenX explainer masks, the generated audio of the regeneration axis, and the
-corpora themselves. The paths are recorded in the job scripts, and a table that
-needs a missing input says so rather than quietly scoring a smaller sample.
+**Not here:** model weights, the AudioGen/EnCodec checkpoints, the fixed EnCodec
+targets, the AudioGenX explainer masks, the generated audio of the regeneration
+axis, and the corpus audio. The paths are recorded in the job scripts, and a
+table that needs a missing input says so rather than quietly scoring a smaller
+sample.
+
+**Here, and not under MIT:** `results/scores/` reproduces the 2,025 captions
+verbatim, because the `content` and `ntok` rows are computed from the words. The
+AudioCaps terms are academic-use-only and Clotho's captions are non-commercial —
+see `THIRD_PARTY_NOTICES.md` before redistributing or building on that text.
 
 The preregistrations — the hypotheses and pass criteria, written before the
 numbers — are not included either; they are working documents in Korean. Where a
@@ -177,8 +183,10 @@ scripts label the exploratory analyses as such.
 
 ## License
 
-MIT (`LICENSE`) for everything except `reference/`, which stays under its
-upstream terms. `THIRD_PARTY_NOTICES.md` carries the notices in full.
+MIT (`LICENSE`) for the code. Two things it does not cover: `reference/`, which
+stays under its upstream terms, and the caption text inside `results/scores/`,
+which stays under the terms of the two corpora — AudioCaps academic-use-only,
+Clotho non-commercial. `THIRD_PARTY_NOTICES.md` carries all of it in full.
 
 ## Citation
 

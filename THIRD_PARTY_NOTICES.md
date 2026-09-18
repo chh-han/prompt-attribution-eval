@@ -87,8 +87,24 @@ them and is MIT like the rest of the library.
 
 ---
 
-## Models, corpora and checkpoints
+## Corpus captions — INCLUDED, and not under MIT
 
-Not redistributed here, and each carries its own terms: AudioGen and EnCodec via
-audiocraft (Meta), PaSST, the T5 conditioner, AudioCaps, Clotho, and the
-AudioGenX explainer masks. `README.md` says which stages need them.
+`results/scores/` carries the caption text alongside each score, because the
+`content` and `ntok` rows are computed from the words themselves. That is
+**2,025 captions reproduced verbatim**: AudioCaps test (1000) and Clotho
+evaluation (1045).
+
+| corpus | terms as stated upstream |
+|---|---|
+| AudioCaps | https://github.com/cdjkim/audiocaps ships an MIT `LICENSE`, but its README states the code and dataset are "free to use for academic purposes only". Cite Kim et al., NAACL-HLT 2019. |
+| Clotho | https://zenodo.org/records/4783391 is "Other (Attribution)"; the caption CSVs are under a **Tampere University licence, described upstream as "mainly a non-commercial with attribution licence"**. Cite Drossos et al., ICASSP 2020. |
+
+**Neither is MIT, and Clotho's captions are non-commercial**, so the repository's
+MIT licence does not extend to this text. Anyone redistributing or building on
+it is bound by the terms above, not by `LICENSE`.
+
+## Models and checkpoints — not included
+
+AudioGen and EnCodec via audiocraft (Meta), PaSST, the T5 conditioner, and the
+AudioGenX explainer masks are not redistributed here, and each carries its own
+terms. `README.md` says which stages need them.

@@ -10,7 +10,12 @@ build/
 env/
 .venv/
 
-logs/
+# `logs/` cannot be used here: git cannot re-include a file whose parent
+# directory is excluded, so `!logs/.gitkeep` would never take effect and the
+# directory would be missing from a fresh clone -- where SLURM needs it to
+# exist at submit time, because `#SBATCH -o logs/...` is opened before any
+# script runs.
+logs/*
 *.log
 !logs/.gitkeep
 

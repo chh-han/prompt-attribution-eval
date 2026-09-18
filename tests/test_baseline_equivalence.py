@@ -12,8 +12,13 @@ The reference files are vendored under `reference/` with their source URL so the
 check runs offline and the provenance is explicit. Both are pure tensor code, so
 equivalence is testable without either model.
 
-    env/venv/bin/python tests/test_baseline_equivalence.py     # standalone
-    pytest tests/test_baseline_equivalence.py
+    uv run python tests/test_baseline_equivalence.py            # standalone
+    uv run --group dev pytest tests/test_baseline_equivalence.py
+
+The four AtMan checks need `reference/atman/`, which is CC BY-NC-SA 4.0 and is
+not redistributed here; `bash reference/fetch_atman.sh` brings it in. Without it
+they report SKIP under either runner, and a skip is not a pass -- the job script
+that produces the AtMan row refuses to run while they are skipped.
 """
 
 import sys
@@ -33,6 +38,8 @@ from pa_tta.methods.atman import (  # noqa: E402
     suppression_factors,
 )
 
+from unittest import SkipTest  # noqa: E402
+
 REF = None
 try:
     from manipulate_attention import manipulate_attention_scores as REF_manip  # noqa: E402
@@ -40,6 +47,20 @@ try:
     REF = True
 except ImportError as e:                                     # pragma: no cover
     REF = str(e)
+    REF_manip = REF_CS = None
+
+
+def _need_atman_reference():
+    """The AtMan oracle is CC BY-NC-SA 4.0 and is not redistributed here.
+
+    Raising SkipTest rather than letting the missing name surface as a NameError
+    is what makes the four checks read as SKIP under pytest as well as under the
+    runner at the bottom of this file. A skip is not a pass: the job script that
+    produces the AtMan row refuses to run while they are skipped.
+    """
+    if REF is not True:
+        raise SkipTest(f"reference/atman not importable ({REF}); "
+                       "run: bash reference/fetch_atman.sh")
 
 
 # --------------------------------------------------------------- Chefer
@@ -179,6 +200,7 @@ def test_gradcam_embedding_shapes_and_relu():
 
 def test_operator_matches_reference():
     """S -> (S - rowmin) * F, against `manipulate_attention_scores`."""
+    _need_atman_reference()
     torch.manual_seed(0)
     B, H, T, J = 2, 3, 5, 7
     scores = torch.randn(B, H, T, J) * 3          # deliberately includes negatives
@@ -205,6 +227,7 @@ def test_order_of_the_global_scale_does_not_matter():
 
 
 def test_similarity_matrix_matches_reference():
+    _need_atman_reference()
     torch.manual_seed(2)
     emb = torch.randn(1, 9, 16)
     cs = REF_CS(embeddings=emb, similarity_threshold=0.6,
@@ -213,6 +236,7 @@ def test_similarity_matrix_matches_reference():
 
 
 def test_neighbour_factor_matches_reference():
+    _need_atman_reference()
     cs = REF_CS(embeddings=torch.randn(1, 4, 8), similarity_threshold=0.6,
                 modify_suppression_factor_based_on_cossim=True)
     for cos in (-0.5, 0.0, 0.25, 0.6, 0.99, 1.0):
@@ -224,6 +248,7 @@ def test_neighbour_factor_matches_reference():
 
 def test_conceptual_suppression_matches_reference():
     """Our (J,) factor vector vs the reference's config expansion."""
+    _need_atman_reference()
     torch.manual_seed(3)
     J = 8
     emb = torch.randn(1, J, 12)
@@ -247,30 +272,17 @@ def test_conceptual_off_is_single_token():
     assert f[3] == 0.1 and (f[[0, 1, 2, 4, 5]] == 1).all()
 
 
-#: checks that read `reference/atman/`, which is not redistributed here (see
-#: reference/README.md). They are skipped rather than failed when it is absent,
-#: so the Chefer and Grad-CAM checks still run -- but a skip is NOT a pass, and
-#: the AtMan row of a table is not earned until these have been run locally.
-NEEDS_ATMAN_REFERENCE = (
-    "test_operator_matches_reference",
-    "test_similarity_matrix_matches_reference",
-    "test_neighbour_factor_matches_reference",
-    "test_conceptual_suppression_matches_reference",
-)
-
-
 def main() -> int:                                          # pragma: no cover
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]
     bad, skipped = 0, 0
     for name, fn in tests:
-        if REF is not True and name in NEEDS_ATMAN_REFERENCE:
-            skipped += 1
-            print(f"  SKIP  {name}")
-            continue
         try:
             fn()
             print(f"  PASS  {name}")
+        except SkipTest as e:
+            skipped += 1
+            print(f"  SKIP  {name}: {e}")
         except Exception as e:
             bad += 1
             print(f"  FAIL  {name}: {type(e).__name__}: {e}")

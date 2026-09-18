@@ -12,7 +12,7 @@ its upstream terms.
 | directory | upstream | licence | shipped here? |
 |---|---|---|---|
 | `chefer/ExplanationGenerator_DETR.py` | [Transformer-MM-Explainability](https://github.com/hila-chefer/Transformer-MM-Explainability) — Chefer et al., ICCV 2021 | MIT, © 2021 Hila Chefer | yes |
-| `gradcam/ViT_explanation_generator.py` | [Transformer-Explainability](https://github.com/hila-chefer/Transformer-Explainability) — Chefer et al., ICCV 2021 | MIT, © 2020 Hila Chefer | yes |
+| `gradcam/ViT_explanation_generator.py` | [Transformer-Explainability](https://github.com/hila-chefer/Transformer-Explainability) — Chefer et al., CVPR 2021 | MIT, © 2020 Hila Chefer | yes |
 | `atman/` | [AtMan](https://github.com/Aleph-Alpha-Research/AtMan) — Deiseroth et al., NeurIPS 2023 | **CC BY-NC-SA 4.0** | **no — fetch it** |
 
 Full notices: `../THIRD_PARTY_NOTICES.md`.
