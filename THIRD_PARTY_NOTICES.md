@@ -87,21 +87,27 @@ them and is MIT like the rest of the library.
 
 ---
 
-## Corpus captions — INCLUDED, and not under MIT
+## Corpus captions — NOT INCLUDED, fetched
 
-`results/scores/` carries the caption text alongside each score, because the
-`content` and `ntok` rows are computed from the words themselves. That is
-**2,025 captions reproduced verbatim**: AudioCaps test (1000) and Clotho
-evaluation (1045).
+The `content` and `ntok` rows are computed from the words of a caption, so the
+analysis needs the text. It is not in this repository. What ships is
+`data/manifest_<corpus>.csv` — per index, the key identifying the row upstream
+and a truncated SHA-256 of the caption — and `scripts/fetch_captions.py`, which
+rebuilds the text from the two corpora and verifies every one of the 2,045
+hashes.
 
 | corpus | terms as stated upstream |
 |---|---|
 | AudioCaps | https://github.com/cdjkim/audiocaps ships an MIT `LICENSE`, but its README states the code and dataset are "free to use for academic purposes only". Cite Kim et al., NAACL-HLT 2019. |
 | Clotho | https://zenodo.org/records/4783391 is "Other (Attribution)"; the caption CSVs are under a **Tampere University licence, described upstream as "mainly a non-commercial with attribution licence"**. Cite Drossos et al., ICASSP 2020. |
 
-**Neither is MIT, and Clotho's captions are non-commercial**, so the repository's
-MIT licence does not extend to this text. Anyone redistributing or building on
-it is bound by the terms above, not by `LICENSE`.
+Running that script obtains the captions under the terms above. Neither corpus is
+MIT and Clotho's captions are non-commercial, so what you fetch is governed by
+them and not by this repository's `LICENSE`.
+
+The keys that do ship are identifiers rather than the crowd-written text: an
+integer `audiocap_id` for AudioCaps, and for Clotho the Freesound file name the
+corpus is indexed by, which is what makes a key-based join possible at all.
 
 ## Models and checkpoints — not included
 

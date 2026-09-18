@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(REPO, "src"))
 
 from pa_tta import names, predictors                        # noqa: E402
 from pa_tta.axes.agreement import AgreementAxis, N_BOOT, N_DRAWS   # noqa: E402
-from pa_tta.corpus import CORPORA, Corpus                    # noqa: E402
+from pa_tta.corpus import CORPORA, CaptionsNotFetched, Corpus  # noqa: E402
 
 
 def _has(effects, i, size):
@@ -89,6 +89,8 @@ def main() -> int:
     n_removals = sum(len(axis._targets(i, args.size)[1])
                      for i in corpus.indices
                      if args.size == 2 or _has(effects, i, args.size))
+    if args.pos:
+        corpus.caption(corpus.indices[0])   # fail now, not after the bootstrap
     preds = build(corpus, results, masks, args.pos)
 
     print(f"{corpus.name}: {len(corpus.indices)} captions"
@@ -130,4 +132,12 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # `--pos` reads the caption text, which is fetched rather than shipped. A
+    # missing input is not a crash, so it gets one line instead of a traceback
+    # -- and still a non-zero exit, because the alternative is a table that
+    # quietly lacks the `content` row.
+    try:
+        raise SystemExit(main())
+    except CaptionsNotFetched as e:
+        print(f"\n{e}", file=sys.stderr)
+        raise SystemExit(2)

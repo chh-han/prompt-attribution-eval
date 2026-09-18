@@ -43,6 +43,7 @@ quietly computing a table on less data than it claims.
 
 ```bash
 uv sync --group analysis
+uv run python scripts/fetch_captions.py                        # see below
 uv run python scripts/table_agreement.py     --dataset test --pos
 uv run python scripts/table_regeneration.py  --dataset test
 uv run python scripts/table_expansion.py     --dataset test
@@ -50,7 +51,17 @@ uv run python scripts/table_contamination.py --dataset test
 ```
 
 `--dataset clotho` gives the second corpus. `--pos` adds the `content` row and
-needs spaCy. `table_agreement.py` also takes `--size 3|4` (score against
+needs spaCy.
+
+**The captions are fetched, not shipped.** `content` and `ntok` are computed from
+the words, so they need the text, and that text belongs to AudioCaps and Clotho
+under terms that are neither MIT nor the same as each other. What ships is
+`data/manifest_<corpus>.csv`: per index, the key that identifies the row upstream
+(`audiocap_id`, or the file name Clotho is indexed by) and a truncated SHA-256 of
+the caption. `scripts/fetch_captions.py` downloads the two caption files, joins
+**on the key rather than on row order** — our order is not AudioCaps' order, and a
+positional join would misalign every row — and verifies all 2,045 hashes, writing
+nothing if one fails. Everything except `content` and `ntok` runs without it. `table_agreement.py` also takes `--size 3|4` (score against
 removals of exactly that many words), `--picks FILE` and `--masks DIR`.
 
 `baseline/` holds the output of these commands, with `MD5SUMS`;
@@ -168,10 +179,10 @@ axis, and the corpus audio. The paths are recorded in the job scripts, and a
 table that needs a missing input says so rather than quietly scoring a smaller
 sample.
 
-**Here, and not under MIT:** `results/scores/` reproduces the 2,025 captions
-verbatim, because the `content` and `ntok` rows are computed from the words. The
-AudioCaps terms are academic-use-only and Clotho's captions are non-commercial —
-see `THIRD_PARTY_NOTICES.md` before redistributing or building on that text.
+**Not here either:** the caption text. `scripts/fetch_captions.py` brings it
+from the corpora, and what you obtain is under their terms — AudioCaps
+academic-use-only, Clotho non-commercial — not under this repository's licence.
+See `THIRD_PARTY_NOTICES.md`.
 
 The preregistrations — the hypotheses and pass criteria, written before the
 numbers — are not included either; they are working documents in Korean. Where a
@@ -183,10 +194,11 @@ scripts label the exploratory analyses as such.
 
 ## License
 
-MIT (`LICENSE`) for the code. Two things it does not cover: `reference/`, which
-stays under its upstream terms, and the caption text inside `results/scores/`,
-which stays under the terms of the two corpora — AudioCaps academic-use-only,
-Clotho non-commercial. `THIRD_PARTY_NOTICES.md` carries all of it in full.
+MIT (`LICENSE`), and it covers everything in the repository. The two things it
+would not have covered are deliberately absent and fetched instead: the AtMan
+reference implementation (`reference/fetch_atman.sh`) and the corpus captions
+(`scripts/fetch_captions.py`). `THIRD_PARTY_NOTICES.md` states the terms you
+accept when you run either.
 
 ## Citation
 

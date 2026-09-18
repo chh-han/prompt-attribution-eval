@@ -68,3 +68,9 @@ env
 # repository. `bash reference/fetch_atman.sh` downloads it here; keeping it
 # ignored is what stops the two licences from mixing.
 reference/atman/
+
+# The caption text belongs to the two corpora, not to this repository.
+# `scripts/fetch_captions.py` rebuilds these from upstream and verifies every
+# caption against the hash in `data/manifest_<corpus>.csv`, which IS tracked.
+data/test.csv
+data/clotho.csv
