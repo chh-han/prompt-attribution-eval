@@ -39,6 +39,10 @@ Corpora: AudioCaps test (1000 captions) and Clotho evaluation (1045).
 The library never reweights or re-derives a stored score, and raises rather than
 quietly computing a table on less data than it claims.
 
+One set of scores is measured but not presented: `results/scores/curve_*` holds
+contamination at sizes one to eight on a caption set held fixed at 546 and 919,
+so the sizes compare like with like where the per-size table's sample shrinks.
+
 ## Rebuilding the tables — CPU, no model, no classifier
 
 ```bash
