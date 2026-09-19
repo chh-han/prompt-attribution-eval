@@ -10,7 +10,7 @@ real checkpoint.
     DATASET=test LIMIT=1000 sbatch bash/chefer_run_gh200.sh
 """
 import argparse, json, os, sys, time
-import numpy as np, pandas as pd, torch, torch.nn.functional as F
+import pandas as pd, torch, torch.nn.functional as F
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "src"))
 HEAD_SPECIAL, TAIL_SPECIAL = 4, 2

@@ -1,17 +1,11 @@
 test: contamination, D(v) > D(all), row deletion on both sides
 
-   |v|  median |v|/L    micro    macro   macro L>=10  captions    subsets
-     1          0.11    0.80%    1.51%         0.33%       995      10064
-     2          0.22    1.11%    4.28%         0.88%       995      59763
-     3          0.33    1.15%    6.94%         1.77%       944     279374
-     4          0.40    1.13%   10.07%         3.19%       885    1135765
-     5          0.50    9.47%   13.80%         5.47%       810      42503
+   |v|    macro    micro   macro L>=10  captions    subsets
+     1    1.51%    0.80%         0.33%       995      10064
+     2    4.28%    1.11%         0.88%       995      59763
+     3    6.94%    1.15%         1.77%       944     279374
+     4   10.07%    1.13%         3.19%       885    1135765
+     5   13.80%    9.47%         5.47%       810      42503
 
-  by removed fraction, all sizes pooled
-       |v|/L    share    subsets
-     0.0-0.1    0.11%      46317
-     0.1-0.2    0.40%     916675
-     0.2-0.3    1.31%     388068
-     0.3-0.4    4.33%     121961
-     0.4-0.5    9.09%      35365
-     0.5-1.0   18.66%      19083
+  The rate rises smoothly with size: there is no cliff, so where to cut the
+  expansion is a tolerance and this is its price.

@@ -45,7 +45,6 @@ import csv
 import hashlib
 import io
 import os
-import sys
 import urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

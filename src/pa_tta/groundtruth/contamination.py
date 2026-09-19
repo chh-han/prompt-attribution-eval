@@ -79,24 +79,11 @@ class Contamination:
     def n_subsets(self, size: int, **kw) -> int:
         return sum(n for _, n, _ in self._rows(size, **kw))
 
-    def median_ratio(self, size: int, **kw) -> float:
-        rows = self._rows(size, **kw)
-        return float(np.median([size / L for _, _, L in rows])) if rows else float("nan")
-
-    def by_ratio(self, bins=((0, .1), (.1, .2), (.2, .3), (.3, .4), (.4, .5), (.5, 1.))):
-        """Bins are half-open on the left. A removal that takes the whole caption
-        has D(v) = D(all) identically and is dropped: the criterion is undefined
-        there, not satisfied."""
-        out = {}
-        for lo, hi in bins:
-            hit = total = 0
-            for size, per in self._counts.items():
-                for h, n, L in per.values():
-                    if size == L:
-                        continue
-                    r = size / L
-                    if lo < r <= hi:
-                        hit += h
-                        total += n
-            out[(lo, hi)] = (100 * hit / total if total else float("nan"), total)
-        return out
+    # `median_ratio` and `by_ratio` lived here, reporting contamination against
+    # the removed fraction |v|/L -- one as a median per size, one pooling every
+    # size into ratio bins. Both are gone, with the table columns that printed
+    # them. They belonged to the claim that contamination tracks that fraction
+    # rather than the size, which is retracted: within a fixed ratio, short
+    # captions are still worse. The ratio was a detour taken before size four
+    # could be enumerated directly, and `macro(size)` measured at each size is
+    # what replaced it.

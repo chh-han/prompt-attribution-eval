@@ -10,7 +10,7 @@ Resumable: a caption whose .pt exists is skipped.
     DATASET=test sbatch bash/regen_methods_gh200.sh
 """
 import argparse, json, os, sys, time
-import numpy as np, torch
+import torch
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "src"))
 
