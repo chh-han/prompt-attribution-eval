@@ -25,6 +25,36 @@ CORPORA = {"test": ("ctxpairs_test_1000_fp32.json", 1000),
 MIN_WORDS = 3
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+#: Which stored file holds which enumerated size, as globs because the larger
+#: sizes were measured in chunks. This lives beside CORPORA because it is the
+#: same knowledge: three table scripts used to spell the patterns out, and one
+#: of them kept its own copy of the pair filenames, which would have gone on
+#: reading a stale file if CORPORA ever changed.
+_SCORE_FILES = {
+    "pairs": None,                                      # from CORPORA
+    "triples": "ctxtriples_{ds}_c*.json",
+    "removals": "removals_{ds}_k*_c*.json",
+    "size5": "size5_{ds}_c*.json",
+    # `curve` is measured on a caption set held FIXED across sizes, so its rates
+    # compare like with like where the per-size table's sample shrinks (995 down
+    # to 810 as the shorter captions stop admitting a subset). It reaches size 8.
+    # It is NOT merged into that table -- pooling it would count those captions
+    # twice -- and no shipped table presents it on its own, so the files are
+    # here as evidence without a reader. Kept, not dropped: they are the better
+    # instrument for the claim that the rate rises smoothly.
+    "curve": "curve_{ds}_c*.json",
+}
+
+
+def score_paths(name: str, results_dir: str) -> dict[str, str]:
+    """Absolute paths, one per enumerated source, for `RemovalEffects.load`."""
+    if name not in CORPORA:
+        raise KeyError(f"unknown corpus {name!r}; known: {sorted(CORPORA)}")
+    out = {"pairs": os.path.join(results_dir, CORPORA[name][0])}
+    out.update({k: os.path.join(results_dir, v.format(ds=name))
+                for k, v in _SCORE_FILES.items() if v})
+    return out
+
 
 class CaptionsNotFetched(FileNotFoundError):
     """Raised instead of returning nothing, so a table cannot come out short."""

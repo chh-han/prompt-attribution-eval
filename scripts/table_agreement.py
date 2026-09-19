@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(REPO, "src"))
 
 from pa_tta import names, predictors                        # noqa: E402
 from pa_tta.axes.agreement import AgreementAxis, N_BOOT, N_DRAWS   # noqa: E402
-from pa_tta.corpus import CORPORA, CaptionsNotFetched, Corpus  # noqa: E402
+from pa_tta.corpus import CaptionsNotFetched, Corpus, score_paths  # noqa: E402
 
 
 def _has(effects, i, size):
@@ -26,8 +26,6 @@ def _has(effects, i, size):
     except KeyError:
         return False
 
-
-PAIRS = {k: v[0] for k, v in CORPORA.items()}
 
 
 def build(corpus, results_dir, mask_dir, with_content):
@@ -79,10 +77,8 @@ def main() -> int:
     effects = None
     if args.size > 2:
         from pa_tta.groundtruth.effects import RemovalEffects
-        effects = RemovalEffects.load(
-            os.path.join(results, PAIRS[args.dataset]),
-            os.path.join(results, f'ctxtriples_{args.dataset}_c*.json'),
-            os.path.join(results, f'removals_{args.dataset}_k*_c*.json'))
+        p = score_paths(args.dataset, results)
+        effects = RemovalEffects.load(p["pairs"], p["triples"], p["removals"])
     axis = AgreementAxis(corpus, effects)
     n_removals = sum(len(axis._targets(i, args.size)[1])
                      for i in corpus.indices

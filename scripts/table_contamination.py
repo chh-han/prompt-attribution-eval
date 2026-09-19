@@ -30,7 +30,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "src"))
 
-from pa_tta.corpus import CORPORA                                  # noqa: E402
+from pa_tta.corpus import CORPORA, score_paths                     # noqa: E402
 from pa_tta.groundtruth.contamination import Contamination         # noqa: E402
 from pa_tta.groundtruth.effects import RemovalEffects              # noqa: E402
 
@@ -41,15 +41,15 @@ def main() -> int:
     ap.add_argument("--long", type=int, default=10)
     args = ap.parse_args()
 
-    r = os.path.join(REPO, "results", "scores")
-    fx = RemovalEffects.load(f"{r}/{CORPORA[args.dataset][0]}",
-                             f"{r}/ctxtriples_{args.dataset}_c*.json")
-    c = Contamination.from_effects(fx)
-    for pattern in (f"{r}/removals_{args.dataset}_k*_c*.json",
-                    f"{r}/size5_{args.dataset}_c*.json",
-                    f"{r}/curve_{args.dataset}_c*.json"):
-        extra = Contamination.from_files(pattern)
-        if extra.sizes and "curve" not in pattern:
+    p = score_paths(args.dataset, os.path.join(REPO, "results", "scores"))
+    c = Contamination.from_effects(RemovalEffects.load(p["pairs"], p["triples"]))
+    # `curve_*` is deliberately not merged. It is the same criterion measured on
+    # a caption set held fixed across sizes, so pooling it in would count those
+    # captions twice. The loop used to read it and then throw it away, which
+    # cost the I/O and looked like an oversight; it is now simply not read.
+    for key in ("removals", "size5"):
+        extra = Contamination.from_files(p[key])
+        if extra.sizes:
             c = c.merged_with(extra)
 
     print(f"{args.dataset}: contamination, D(v) > D(all), row deletion on both sides\n")

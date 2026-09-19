@@ -15,20 +15,20 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "src"))
 
+from pa_tta.corpus import CORPORA, score_paths               # noqa: E402
 from pa_tta.groundtruth.effects import RemovalEffects        # noqa: E402
 
-PAIRS = {"test": "ctxpairs_test_1000_fp32.json", "clotho": "ctxpairs_clotho_1045_fp32.json"}
+
 EXAMPLE = {"test": (0, (5, 6, 7))}     # "... a horn honking loudly"
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dataset", default="test", choices=sorted(PAIRS))
+    ap.add_argument("--dataset", default="test", choices=sorted(CORPORA))
     args = ap.parse_args()
 
-    r = os.path.join(REPO, "results", "scores")
-    fx = RemovalEffects.load(f"{r}/{PAIRS[args.dataset]}",
-                             f"{r}/ctxtriples_{args.dataset}_c*.json")
+    p = score_paths(args.dataset, os.path.join(REPO, "results", "scores"))
+    fx = RemovalEffects.load(p["pairs"], p["triples"])
     n_triples = sum(len(fx.triples(i)) for i in fx.indices)
     print(f"{args.dataset}: {len(fx.indices)} captions, {n_triples} enumerated triples\n")
 
