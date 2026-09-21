@@ -56,7 +56,6 @@ results/**/*.png
 src/*.egg-info/
 
 # uv-managed analysis environment
-.venv/
 .uv-cache/
 
 # development-time symlinks to assets that are not redistributed here

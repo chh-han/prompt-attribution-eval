@@ -1,10 +1,15 @@
 """Print the agreement-axis table under both aggregation conventions.
 
-CPU only. `--pos` adds the `content` row and needs spaCy; `--picks` restricts to
-the regeneration axis's eligible captions.
+CPU only. `--pos` adds the `content` row and needs spaCy. `--size 3|4` scores
+against removals of exactly that many words instead of pairs.
 
     python scripts/table_agreement.py --dataset test --pos
-    python scripts/table_agreement.py --dataset clotho --pos --picks datasets/regen_methods_clotho/picks.json
+    python scripts/table_agreement.py --dataset clotho --pos --size 4
+
+`--picks FILE` narrows the corpus to the single-word axis's eligible captions,
+for the sample-matched version of the table. `scripts/regen_methods_pick.py`
+writes that file and it is not in this repository, so there is no path worth
+showing here -- the example used to name one that does not exist.
 """
 
 import argparse
