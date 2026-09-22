@@ -34,7 +34,8 @@ holds the other tokens' vectors fixed and only removes this token's
 contribution. It differs in that softmax is NOT renormalised over the
 survivors -- stated, not hidden.
 
-    DATASET=test N=50 SEEDS=5 sbatch bash/regen_validate_gh200.sh
+    python scripts/regen_validate_gen.py --picks datasets/regen_validate/picks.json \
+        --n 50 --seeds 5 --outdir datasets/regen_validate
 """
 
 import argparse

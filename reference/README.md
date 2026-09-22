@@ -28,8 +28,8 @@ bash reference/fetch_atman.sh
 
 The directory it writes is git-ignored, which keeps the two licences from mixing.
 Until you run it, the four AtMan checks report `SKIP` and the rest of the gate
-still runs. **A skip is not a pass**: `bash/atman_run_gh200.sh` refuses to
-produce the AtMan row while those checks are skipped.
+still runs. **A skip is not a pass** — the AtMan row is not earned until those
+four checks have run against the real files.
 
 `ViT_explanation_generator.py` credits
 https://github.com/samiraabnar/attention_flow for `compute_rollout_attention`.

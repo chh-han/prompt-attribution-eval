@@ -48,7 +48,8 @@ WHAT IS AND IS NOT CONTROLLED
   against, teacher-forced on the caption's own stored sequence. Effect size is
   mean_t (1 - cos) over steps, delay-pattern positions dropped.
 
-    DATASET=test LIMIT=200 sbatch bash/loo_scheme_gh200.sh
+    python scripts/loo_encoding_scheme.py --dataset test --limit 200 \
+        --out results/scores/loo_scheme_test_200.json
 """
 
 import argparse

@@ -28,7 +28,9 @@ anchors per caption: f(full) and f(empty text).
               more than 8x the SD at k=1, then at that size f is reading "was
               this an unlucky subset" rather than "how many words went".
 
-    DATASET=test LIMIT=20 sbatch bash/ctxcite_subsetsize_gh200.sh
+    python scripts/ctxcite_subsetsize.py --dataset test --limit 20 \
+        --sizes 1,2,4,8 --samples 8 \
+        --out results/scores/ctxsize_test_20_1,2,4,8.json
 """
 
 import argparse

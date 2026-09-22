@@ -12,7 +12,7 @@ audio we could use anyway -- we need OUR model's output, not Freesound's).
 Deterministic per row: seeded by the caption index, so a re-run reproduces the
 same corpus and a partial run can be resumed.
 
-    DATASET=clotho N=200 sbatch bash/gen_corpus_sequences_gh200.sh
+    python scripts/gen_corpus_sequences.py --dataset clotho --n 200 --chunk 8
 """
 
 import argparse

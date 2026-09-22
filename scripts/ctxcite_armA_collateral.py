@@ -34,7 +34,8 @@ That arm B is the RIGHT operator. It shows arm A answers a different question
 a ground truth for attribution needs (what did this word contribute here).
 Which question a paper wants is a choice, and this script does not make it.
 
-    DATASET=test LIMIT=1000 sbatch bash/ctxcite_armA_gh200.sh
+    python scripts/ctxcite_armA_collateral.py --dataset test --limit 1000 \
+        --out results/scores/armA_test_1000.json
 """
 
 import argparse

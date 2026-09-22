@@ -7,7 +7,8 @@ the same `text_mask` Eq.2 knob §1.7 used.
 
 Resumable: a caption whose .pt exists is skipped.
 
-    DATASET=test sbatch bash/regen_methods_gh200.sh
+    python scripts/regen_methods_gen.py --seeds 5 \
+        --picks datasets/regen_methods/picks.json --outdir datasets/regen_methods
 """
 import argparse, json, os, sys, time
 import torch

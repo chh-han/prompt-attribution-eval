@@ -44,7 +44,8 @@ The cheap region is still the exact region -- for a different reason than stated
 
 COST: 1 + L + L(L-1)/2 forwards per caption, ~10 s at L=10 on a GH200.
 
-    DATASET=test LIMIT=200 sbatch bash/ctxcite_pairs_gh200.sh
+    python scripts/ctxcite_pairs.py --dataset test --limit 1000 --fp32 \
+        --out results/scores/ctxpairs_test_1000_fp32.json
 """
 
 import argparse

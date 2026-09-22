@@ -6,8 +6,9 @@
 Gated by tests/test_baseline_equivalence.py. `--verify` adds the real-model
 checks a synthetic test cannot give.
 
-    VERIFY=1 sbatch bash/gradcam_run_gh200.sh
-    DATASET=test LIMIT=1000 sbatch bash/gradcam_run_gh200.sh
+    python scripts/gradcam_run.py --dataset test --verify
+    python scripts/gradcam_run.py --dataset test --limit 1000 \
+        --out results/scores/gradcam_test_1000.json
 """
 import argparse, json, os, sys, time
 import pandas as pd, torch, torch.nn.functional as F

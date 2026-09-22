@@ -16,7 +16,8 @@ the long prompts it was designed for:
 Score for token j = drop in log p(Z|U) per token, the same objective the ground
 truth uses. Cost: 2*J forwards per caption.
 
-    DATASET=test LIMIT=1000 sbatch bash/atman_run_gh200.sh
+    python scripts/atman_run.py --dataset test --limit 1000 \
+        --out results/scores/atman_test_1000.json
 """
 import argparse, json, os, sys, time
 import pandas as pd, torch, torch.nn.functional as F

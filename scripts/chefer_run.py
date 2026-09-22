@@ -6,8 +6,9 @@ synthetic test cannot give: that the capture sees every layer, that gradients
 actually arrive, and that the rollout produces something non-degenerate on the
 real checkpoint.
 
-    VERIFY=1 sbatch bash/chefer_run_gh200.sh
-    DATASET=test LIMIT=1000 sbatch bash/chefer_run_gh200.sh
+    python scripts/chefer_run.py --dataset test --verify
+    python scripts/chefer_run.py --dataset test --limit 1000 \
+        --out results/scores/chefer_test_1000.json
 """
 import argparse, json, os, sys, time
 import pandas as pd, torch, torch.nn.functional as F

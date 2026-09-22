@@ -27,7 +27,8 @@ SPECIFICITY (the 2x2 that makes this more than "something changed")
 A generic "the audio moved" result is compatible with the intervention just
 adding noise; the off-diagonal staying put is what rules that out.
 
-    sbatch bash/regen_validate_eval_gh200.sh
+    python scripts/regen_validate_eval.py --dir datasets/regen_validate \
+        --out results/scores/regen_validate_passt.json      # PaSST environment
 """
 
 import argparse

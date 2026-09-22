@@ -10,7 +10,8 @@ three properties the paper prices:
 
 Cost is one forward per word plus one for the baseline.
 
-    DATASET=test OPERATOR=post_softmax sbatch bash/measure_effects_gh200.sh
+    python scripts/measure_effects.py --dataset test --limit 1000 \
+        --operator post_softmax --out results/scores/eq2occl_test_1000.json
 """
 
 import argparse

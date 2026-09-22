@@ -13,7 +13,8 @@ Contrasts are computed ONLY on captions where the two methods picked differently
 -- where they agree the difference is identically zero and would shrink the CI
 for free. The n is reported for every contrast.
 
-    sbatch bash/regen_methods_eval_gh200.sh
+    python scripts/regen_methods_eval.py --dir datasets/regen_methods \
+        --out results/scores/regen_methods_passt.json        # PaSST environment
 """
 import argparse, json, os, sys
 import numpy as np, torch

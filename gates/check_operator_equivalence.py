@@ -5,7 +5,7 @@ Checks phi under row deletion (the ground truth's operator), the post-softmax
 mask (the LOO reference point), and AtMan's pre-softmax scaling in both scopes.
 Any non-zero difference fails.
 
-    DATASET=test LIMIT=10 sbatch bash/check_operator_gh200.sh
+    python gates/check_operator_equivalence.py --dataset test --limit 10
 """
 
 import argparse

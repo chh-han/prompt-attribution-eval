@@ -16,7 +16,8 @@ distinct removal, 5 seeds each, all arms sharing the RNG stream.
 statistic before the run; this is a different statistic on the same audio, so it
 is EXPLORATORY and its job is to generate the next hypothesis, not to settle one.
 
-    sbatch bash/regen_methods_embed_gh200.sh
+    python scripts/regen_methods_embed.py --dir datasets/regen_methods \
+        --out results/scores/regen_methods_embed.json        # PaSST environment
 """
 import argparse, json, os, sys
 import numpy as np, torch

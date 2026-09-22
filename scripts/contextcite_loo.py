@@ -46,7 +46,9 @@ falls out at no extra cost. That is a per-step, per-word attribution in the
 model's own likelihood -- the quantity AudioGenX's per-step mask claims to
 represent, and it is stored so the comparison can be made on CPU afterwards.
 
-    DATASET=test LIMIT=200 sbatch bash/contextcite_gh200.sh
+    python scripts/contextcite_loo.py --dataset test --limit 200 \
+        --out results/scores/ctxcite_test_200.json \
+        --profiles results/scores/ctxcite_test_200_profiles.npz
 """
 
 import argparse

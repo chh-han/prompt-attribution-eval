@@ -25,7 +25,7 @@ THE PROBE
 
 Any nonzero spread is numerical noise. The floor is what |I| has to clear.
 
-    DATASET=test LIMIT=5 sbatch bash/ctxcite_noise_gh200.sh
+    python scripts/ctxcite_noise_floor.py --dataset test --limit 5 [--fp32]
 """
 
 import argparse

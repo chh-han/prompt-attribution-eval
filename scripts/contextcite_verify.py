@@ -26,7 +26,7 @@ CHECKS
 Check 2/3 are the sign anchors: if the implementation had `f - f0` instead of
 `f0 - f`, they would come out NEGATIVE and this script fails.
 
-    DATASET=test LIMIT=20 sbatch bash/contextcite_verify_gh200.sh
+    python scripts/contextcite_verify.py --dataset test --limit 20
 """
 
 import argparse

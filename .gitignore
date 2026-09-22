@@ -10,14 +10,13 @@ build/
 env/
 .venv/
 
-# `logs/` cannot be used here: git cannot re-include a file whose parent
-# directory is excluded, so `!logs/.gitkeep` would never take effect and the
-# directory would be missing from a fresh clone -- where SLURM needs it to
-# exist at submit time, because `#SBATCH -o logs/...` is opened before any
-# script runs.
-logs/*
+# SLURM job scripts and their logs. They are site-specific -- a partition, a
+# time limit, a chunk count, a venv path -- and every script they wrap runs
+# directly with the arguments the README records, so nothing is lost by keeping
+# one cluster's submission recipe out of the repository.
+bash/
+logs/
 *.log
-!logs/.gitkeep
 
 # data: audio, EnCodec tokens, targets live on disk via the `datasets` symlink;
 # keep only small text artifacts in the repo

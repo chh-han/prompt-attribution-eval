@@ -40,7 +40,7 @@ Clotho 1045). Chunk with --chunk/--nchunk, which strides by caption so the
 chunks balance despite C(L,3) growing as L^3.
 
     DATASET=test PAIRS=ctxpairs_test_1000_fp32.json sbatch --array=0-7 \
-        bash/ctxcite_triples_gh200.sh
+        scripts/ctxcite_triples.py --chunk C --nchunk 8
 """
 
 import argparse

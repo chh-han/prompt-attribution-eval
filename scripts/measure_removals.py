@@ -17,7 +17,9 @@ The drops are stored in `itertools.combinations(range(L), size)` order, so the
 subsets themselves need no space. Storing them is what lets the agreement axis
 be scored at this size, not only checked for contamination.
 
-    DATASET=test SIZE=4 sbatch --array=0-15 bash/measure_removals_gh200.sh
+    # one chunk of sixteen; run 0..15 and the table merges them
+    python scripts/measure_removals.py --dataset test --size 4 --chunk 0 --nchunk 16 \
+        --out results/scores/removals_test_k4_c0of16.json
 """
 
 import argparse

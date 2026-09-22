@@ -17,8 +17,8 @@ equivalence is testable without either model.
 
 The four AtMan checks need `reference/atman/`, which is CC BY-NC-SA 4.0 and is
 not redistributed here; `bash reference/fetch_atman.sh` brings it in. Without it
-they report SKIP under either runner, and a skip is not a pass -- the job script
-that produces the AtMan row refuses to run while they are skipped.
+they report SKIP under either runner, and a skip is not a pass: the AtMan row is
+not earned until these four have run against the real files.
 """
 
 import sys

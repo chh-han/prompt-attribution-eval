@@ -15,7 +15,7 @@ of the real model. These three do, and each fails loudly rather than silently:
   3. length guard  ->  factors of the wrong J must leave the model untouched,
      so a shape slip degrades to no-op rather than to a wrong number.
 
-    sbatch bash/probe_atman_gh200.sh
+    python gates/probe_atman_hook.py
 """
 import os, sys, torch, pandas as pd, torch.nn.functional as F
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
