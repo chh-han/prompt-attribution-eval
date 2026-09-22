@@ -1,7 +1,7 @@
 [project]
 name = "pa-tta"
 version = "0.1.0"
-description = "An exact ground truth for prompt attribution in text-to-audio generation, and the evaluation axes built on it"
+description = "Do evaluations of prompt attribution agree with the model's behavior? A study in text-to-audio generation"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
