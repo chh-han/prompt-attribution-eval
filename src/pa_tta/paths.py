@@ -19,7 +19,7 @@ DATA = os.path.join(ROOT, "data")
 SCORES = os.path.join(DATA, "scores")
 #: frozen table output, so a change of code cannot move a number unnoticed
 BASELINE = os.path.join(DATA, "baseline")
-#: caption text, fetched rather than shipped (see pa_tta.prepare.captions)
+#: caption text, fetched rather than shipped (see pa_tta.utils.prepare.captions)
 CAPTIONS = DATA
 #: the authors' own implementations, the oracle for the equivalence checks
 REFERENCE = os.path.join(ROOT, "reference")
@@ -31,7 +31,7 @@ DATASETS = os.environ.get("PA_TTA_DATASETS", os.path.join(ROOT, "datasets"))
 
 
 def corpus_csv(dataset: str) -> str:
-    """The caption file `pa_tta.prepare.captions` writes."""
+    """The caption file `pa_tta.utils.prepare.captions` writes."""
     return os.path.join(DATA, f"{dataset}.csv")
 
 

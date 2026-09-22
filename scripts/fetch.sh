@@ -12,5 +12,5 @@
 # inside an MIT repository.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-uv run python -m pa_tta.prepare.captions "$@"
+uv run python -m pa_tta.utils.prepare.captions "$@"
 bash reference/fetch_atman.sh

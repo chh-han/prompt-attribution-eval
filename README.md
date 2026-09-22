@@ -61,40 +61,40 @@ environments, because audiocraft pins one `transformers` and PaSST pulls
 
 ```bash
 # the fixed target Z, once per corpus
-python -m pa_tta.measure.gen_corpus_sequences --dataset clotho --n 1045 --chunk 8
+python -m pa_tta.exp.groundtruth.gen_corpus_sequences --dataset clotho --n 1045 --chunk 8
 # phi and the per-step profiles
-python -m pa_tta.measure.contextcite_loo --dataset test --limit 200 \
+python -m pa_tta.exp.groundtruth.contextcite_loo --dataset test --limit 200 \
     --out data/scores/ctxcite_test_200.json
 # exhaustive pairs -- fp32 is not optional, the fp16 floor is the same order as
 # the median interaction
-python -m pa_tta.measure.ctxcite_pairs --dataset test --limit 1000 --fp32 \
+python -m pa_tta.exp.groundtruth.ctxcite_pairs --dataset test --limit 1000 --fp32 \
     --out data/scores/ctxpairs_test_1000_fp32.json
 # exhaustive triples, in chunks: --chunk 0..7
-python -m pa_tta.measure.ctxcite_triples --dataset test --limit 1000 --fp32 \
+python -m pa_tta.exp.groundtruth.ctxcite_triples --dataset test --limit 1000 --fp32 \
     --pairs data/scores/ctxpairs_test_1000_fp32.json --chunk 0 --nchunk 8 \
     --out data/scores/ctxtriples_test_c0of8.json
 # size four exhaustively, in chunks: --chunk 0..15
-python -m pa_tta.measure.measure_removals --dataset test --size 4 \
+python -m pa_tta.exp.groundtruth.measure_removals --dataset test --size 4 \
     --chunk 0 --nchunk 16 --out data/scores/removals_test_k4_c0of16.json
 # size five, 64 subsets per caption
-python -m pa_tta.measure.measure_removals --dataset test --sizes 5 --samples 64 \
+python -m pa_tta.exp.groundtruth.measure_removals --dataset test --sizes 5 --samples 64 \
     --min-words 0 --chunk 0 --nchunk 16 --out data/scores/size5_test_c0of16.json
 # the post-softmax removal operator
-python -m pa_tta.measure.measure_effects --dataset test --limit 1000 \
+python -m pa_tta.exp.groundtruth.measure_effects --dataset test --limit 1000 \
     --operator post_softmax --out data/scores/eq2occl_test_1000.json
 # the three methods
-python -m pa_tta.measure.atman_run   --dataset test --limit 1000 --out data/scores/atman_test_1000.json
-python -m pa_tta.measure.chefer_run  --dataset test --limit 1000 --out data/scores/chefer_test_1000.json
-python -m pa_tta.measure.gradcam_run --dataset test --limit 1000 --out data/scores/gradcam_test_1000.json
+python -m pa_tta.exp.attribution.atman_run   --dataset test --limit 1000 --out data/scores/atman_test_1000.json
+python -m pa_tta.exp.attribution.chefer_run  --dataset test --limit 1000 --out data/scores/chefer_test_1000.json
+python -m pa_tta.exp.attribution.gradcam_run --dataset test --limit 1000 --out data/scores/gradcam_test_1000.json
 # what re-encoding moves in the words that were NOT removed
-python -m pa_tta.measure.ctxcite_armA_collateral --dataset test --limit 1000 \
+python -m pa_tta.exp.diagnostics.ctxcite_armA_collateral --dataset test --limit 1000 \
     --out data/scores/armA_test_1000.json
 # regeneration axis: pick the words, generate, then score  [PaSST for the last two]
-python -m pa_tta.prepare.regen_picks --dataset test
-python -m pa_tta.measure.regen_methods_gen --seeds 5 \
+python -m pa_tta.utils.prepare.regen_picks --dataset test
+python -m pa_tta.exp.regeneration.regen_methods_gen --seeds 5 \
     --picks datasets/regen_methods/picks.json --outdir datasets/regen_methods
-python -m pa_tta.measure.regen_methods_eval  --dir datasets/regen_methods --out data/scores/regen_methods_passt.json
-python -m pa_tta.measure.regen_methods_embed --dir datasets/regen_methods --out data/scores/regen_methods_embed.json
+python -m pa_tta.exp.regeneration.regen_methods_eval  --dir datasets/regen_methods --out data/scores/regen_methods_passt.json
+python -m pa_tta.exp.regeneration.regen_methods_embed --dir datasets/regen_methods --out data/scores/regen_methods_embed.json
 ```
 
 Two further checks need the model, and confirm the library still computes what
@@ -108,16 +108,23 @@ python -m pa_tta.checks.atman_hook
 ## Layout
 
 ```
-src/pa_tta/        all the code
-  tables/          the four table programs
-  measure/         one program per measurement stage, GPU
-  prepare/         caption fetch and candidate selection, CPU
-  checks/          the port and operator checks
-  model/ methods/ groundtruth/ axes/ adapters/   the library proper
-scripts/           bash entry points: fetch, tables, check
-data/scores/       the per-caption measurements every table is built from
-data/baseline/     the same tables, frozen, with MD5SUMS
-reference/         the authors' own implementations, the oracle for the checks
+src/pa_tta/
+  model/ methods/ groundtruth/ axes/ adapters/    the library
+  corpus.py names.py predictors.py stats.py paths.py
+  exp/            the experiments, each writing one kind of file in data/scores/
+    groundtruth/  the removal effects: phi, exact pairs, triples, sizes 4 and 5
+    attribution/  AtMan, Chefer, Grad-CAM on the same captions
+    regeneration/ delete the named word, generate again, classify
+    diagnostics/  what the design choices cost: arm A, the fp16 floor, large v
+  utils/
+    tables/       the four table programs
+    prepare/      caption fetch, candidate selection
+  checks/         does our AtMan equal the authors' AtMan, and does the library
+                  still compute what the experiments computed
+scripts/          bash entry points: fetch, tables, check
+data/scores/      the per-caption measurements every table is built from
+data/baseline/    the same tables, frozen, with MD5SUMS
+reference/        the authors' own implementations, the oracle for checks/
 ```
 
 `data/scores/curve_*` is measured but no table prints it: contamination at sizes

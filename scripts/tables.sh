@@ -18,14 +18,14 @@ table () {                      # table <heading> <module> [args...]
 }
 
 table "agreement axis -- how well each method reproduces the exact pair effect" \
-      pa_tta.tables.agreement --dataset "$DS" --pos
+      pa_tta.utils.tables.agreement --dataset "$DS" --pos
 for size in 3 4; do
     table "agreement axis, scored against removals of exactly $size words" \
-          pa_tta.tables.agreement --dataset "$DS" --pos --size "$size"
+          pa_tta.utils.tables.agreement --dataset "$DS" --pos --size "$size"
 done
 table "regeneration axis -- delete the named word, generate again, classify" \
-      pa_tta.tables.regeneration --dataset "$DS"
+      pa_tta.utils.tables.regeneration --dataset "$DS"
 table "expansion -- order-1/2/3 reconstruction, the Mobius check, additive R^2" \
-      pa_tta.tables.expansion --dataset "$DS"
+      pa_tta.utils.tables.expansion --dataset "$DS"
 table "contamination -- how often removing part of a caption hurts more than all of it" \
-      pa_tta.tables.contamination --dataset "$DS"
+      pa_tta.utils.tables.contamination --dataset "$DS"

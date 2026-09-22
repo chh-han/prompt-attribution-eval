@@ -6,7 +6,7 @@ Spearman undefined.
 
 The caption TEXT is not in those files and not in this repository: it belongs to
 the two corpora, whose terms are neither MIT nor the same as each other.
-`pa_tta.prepare.captions` rebuilds `data/<corpus>.csv` from upstream and
+`pa_tta.utils.prepare.captions` rebuilds `data/<corpus>.csv` from upstream and
 verifies every caption against a shipped hash. Only the predictors that read
 words -- `content` and `ntok` -- need it, so everything else works without it,
 and `caption()` says what to run rather than failing on a missing key.
@@ -101,7 +101,7 @@ class Corpus:
                     f"{path} is missing. The caption text belongs to the corpora "
                     "and is not redistributed here; rebuild it with\n"
                     f"    bash scripts/fetch.sh    (or: python -m "
-                    f"pa_tta.prepare.captions --dataset {self.name})\n"
+                    f"pa_tta.utils.prepare.captions --dataset {self.name})\n"
                     "Only the `content` and `ntok` predictors need it.")
             with open(path) as fh:
                 self._captions = {int(r["index"]): r["caption"]
