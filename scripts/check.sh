@@ -8,4 +8,4 @@
 # SKIP, and a skip is not a pass. `bash scripts/fetch.sh` brings it in.
 set -uo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-uv run python -m pa_tta.checks.baseline_equivalence
+uv run python -m pa_t2a.checks.baseline_equivalence

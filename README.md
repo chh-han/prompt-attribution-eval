@@ -1,164 +1,158 @@
 # Do Evaluations of Prompt Attribution Agree with the Model's Behavior? A Study in Text-to-Audio Generation
 
-Code and measurements for the paper. Attribution methods get compared against
-each other, but there is nothing to compare them *to*. In text-to-audio
-generation that reference can be computed: AudioGen is autoregressive, so the
-likelihood of a fixed generated sequence is exact, and captions are short enough
-to enumerate every one- and two-word removal rather than sample it.
+Changheon Han, Anna-Maria Christodoulou, Kıvanç Tatar
 
-```
-f(v)  = log p_AudioGen(Z | U_v)     Z is the sequence the original caption generated
-D(v)  = f(empty) - f(v)             phi(j) = D(j),  I(j,k) = D(j,k) - D(j) - D(k)
-```
-
-`U_v` deletes the key/value rows of the removed words from cross-attention.
-Corpora: AudioCaps test (1000 captions) and Clotho evaluation (1045).
+Code and data for the paper. We compute the effect of removing words from a
+prompt as the drop in the likelihood AudioGen assigns to the audio tokens it
+generated from the original prompt, exhaustively for removals of up to four
+words, and evaluate four published attribution methods against those effects on
+two axes.
 
 ## Reproducing the tables
 
-No GPU, no model, no audio classifier — every table is rebuilt from the
-per-caption measurements in `data/scores/`.
+No GPU, no model, no audio classifier. Every table is rebuilt from the
+per-caption removal effects in `data/scores/`.
 
 ```bash
 uv sync                    # CPU dependencies
-bash scripts/fetch.sh      # caption text and the AtMan reference (see below)
+bash scripts/fetch.sh      # prompt text and the AtMan reference (see below)
 
 bash scripts/tables.sh            # AudioCaps
 bash scripts/tables.sh clotho     # Clotho
 ```
 
-That prints, in order: the agreement axis under both aggregation conventions and
-again against removals of exactly three and four words; the regeneration axis;
-the order-1/2/3 expansion with the Möbius check and the additive R²; and the
-contamination rate at each removal size.
+| table | what it prints |
+|---|---|
+| 1 | displacement of the remaining embeddings when a prompt is re-encoded |
+| 2 | contaminated removals, `C(n)` for one to five words |
+| 3 | agreement axis, `ρ_n` for removals of two, three and four words |
+| 4 | the change in `ρ_n` from each of the three properties of a removal |
+| 5 | regeneration axis, under the factual and counterfactual masks |
 
 `data/baseline/` holds the same output, frozen, so a change of code cannot move
-a number unnoticed — `md5sum -c data/baseline/MD5SUMS` after any edit. The
-AudioGenX row needs that method's explainer masks, which are not redistributed;
-without `--masks DIR` the row is skipped and says so rather than being computed
-on fewer captions.
+a number unnoticed — `md5sum -c data/baseline/MD5SUMS` after any edit.
+
+AudioGenX's row of Table 3 needs that method's learned masks, which we do not
+redistribute. Without `--masks DIR` the row is skipped and says so, rather than
+being computed on fewer captions.
 
 ## Checking the ports
 
-A method is reported under its published name only if our implementation matches
-the authors' own code, on synthetic tensors:
+A method appears under its published name only if our implementation matches the
+authors' own code, compared on synthetic tensors:
 
 ```bash
 bash scripts/check.sh      # 15 checks
 ```
 
-Four of them read the AtMan reference; without it they report `SKIP`, and a skip
-is not a pass. Two earlier ports failed this check — a post-softmax zeroing
-labelled "AtMan", and a rollout-free layer sum labelled "Chefer".
+Four of them read the AtMan reference implementation; without it they report
+`SKIP`, and a skip is not a pass.
 
-## Re-measuring from the model
+## Re-computing from the model
 
-`data/scores/` was produced on a GPU with AudioGen through audiocraft and the
-fixed EnCodec targets under `$PA_TTA_AUDIOGENX/data/<corpus>/`. Two
+`data/scores/` was produced on a GPU with AudioGen through audiocraft, and the
+audio token sequences `Z` under `$PA_T2A_AUDIOGENX/data/<corpus>/`. Two
 environments, because audiocraft pins one `transformers` and PaSST pulls
 `timm`/`torchvision` which breaks it: build one from
-`requirements-audiogenx.lock`, and one with PaSST for the two stages marked.
+`requirements-audiogenx.lock`, and one with PaSST for the last two stages.
 
 ```bash
-# the fixed target Z, once per corpus
-python -m pa_tta.exp.groundtruth.gen_corpus_sequences --dataset clotho --n 1045 --chunk 8
-# phi and the per-step profiles
-python -m pa_tta.exp.groundtruth.contextcite_loo --dataset test --limit 200 \
-    --out data/scores/ctxcite_test_200.json
-# exhaustive pairs -- fp32 is not optional, the fp16 floor is the same order as
-# the median interaction
-python -m pa_tta.exp.groundtruth.ctxcite_pairs --dataset test --limit 1000 --fp32 \
+# the audio token sequence Z, once per corpus
+python -m pa_t2a.exp.groundtruth.gen_corpus_sequences --dataset clotho --n 1045 --chunk 8
+# phi and every removal of two words, exhaustively
+python -m pa_t2a.exp.groundtruth.ctxcite_pairs --dataset test --limit 1000 --fp32 \
     --out data/scores/ctxpairs_test_1000_fp32.json
-# exhaustive triples, in chunks: --chunk 0..7
-python -m pa_tta.exp.groundtruth.ctxcite_triples --dataset test --limit 1000 --fp32 \
+# every removal of three words, in chunks: --chunk 0..7
+python -m pa_t2a.exp.groundtruth.ctxcite_triples --dataset test --limit 1000 --fp32 \
     --pairs data/scores/ctxpairs_test_1000_fp32.json --chunk 0 --nchunk 8 \
     --out data/scores/ctxtriples_test_c0of8.json
-# size four exhaustively, in chunks: --chunk 0..15
-python -m pa_tta.exp.groundtruth.measure_removals --dataset test --size 4 \
+# four words, exhaustively, in chunks: --chunk 0..15
+python -m pa_t2a.exp.groundtruth.measure_removals --dataset test --size 4 \
     --chunk 0 --nchunk 16 --out data/scores/removals_test_k4_c0of16.json
-# size five, 64 subsets per caption
-python -m pa_tta.exp.groundtruth.measure_removals --dataset test --sizes 5 --samples 64 \
+# five words, 64 removals per prompt, for C(5) only
+python -m pa_t2a.exp.groundtruth.measure_removals --dataset test --sizes 5 --samples 64 \
     --min-words 0 --chunk 0 --nchunk 16 --out data/scores/size5_test_c0of16.json
-# the post-softmax removal operator
-python -m pa_tta.exp.groundtruth.measure_effects --dataset test --limit 1000 \
+# the post-softmax mask, the reference variant of Table 3
+python -m pa_t2a.exp.groundtruth.measure_effects --dataset test --limit 1000 \
     --operator post_softmax --out data/scores/eq2occl_test_1000.json
-# the three methods
-python -m pa_tta.exp.attribution.atman_run   --dataset test --limit 1000 --out data/scores/atman_test_1000.json
-python -m pa_tta.exp.attribution.chefer_run  --dataset test --limit 1000 --out data/scores/chefer_test_1000.json
-python -m pa_tta.exp.attribution.gradcam_run --dataset test --limit 1000 --out data/scores/gradcam_test_1000.json
-# what re-encoding moves in the words that were NOT removed
-python -m pa_tta.exp.diagnostics.ctxcite_armA_collateral --dataset test --limit 1000 \
-    --out data/scores/armA_test_1000.json
-# regeneration axis: pick the words, generate, then score  [PaSST for the last two]
-python -m pa_tta.utils.prepare.regen_picks --dataset test
-python -m pa_tta.exp.regeneration.regen_methods_gen --seeds 5 \
+# Table 1: what re-encoding moves in the words that stay
+python -m pa_t2a.exp.groundtruth.embedding_displacement --dataset test --limit 1000 \
+    --out data/scores/displacement_test_1000.json
+# the published methods' word scores
+python -m pa_t2a.exp.attribution.atman_run   --dataset test --limit 1000 --out data/scores/atman_test_1000.json
+python -m pa_t2a.exp.attribution.chefer_run  --dataset test --limit 1000 --out data/scores/chefer_test_1000.json
+python -m pa_t2a.exp.attribution.gradcam_run --dataset test --limit 1000 --out data/scores/gradcam_test_1000.json
+# regeneration axis: select the words, generate again, then read the classifier
+python -m pa_t2a.utils.prepare.regen_picks --dataset test
+python -m pa_t2a.exp.regeneration.regen_methods_gen --seeds 5 \
     --picks datasets/regen_methods/picks.json --outdir datasets/regen_methods
-python -m pa_tta.exp.regeneration.regen_methods_eval  --dir datasets/regen_methods --out data/scores/regen_methods_passt.json
-python -m pa_tta.exp.regeneration.regen_methods_embed --dir datasets/regen_methods --out data/scores/regen_methods_embed.json
+python -m pa_t2a.exp.regeneration.regen_methods_eval  --dir datasets/regen_methods --out data/scores/regen_methods_passt.json
+python -m pa_t2a.exp.regeneration.regen_methods_embed --dir datasets/regen_methods --out data/scores/regen_methods_embed.json
 ```
 
-Two further checks need the model, and confirm the library still computes what
-those programs do:
-
-```bash
-python -m pa_tta.checks.operator_equivalence --dataset test --limit 10
-python -m pa_tta.checks.atman_hook
-```
+`--fp32` is not optional for the likelihood: `I(j,k)` is a difference of
+quantities that are themselves differences of about `1e-3`.
 
 ## Layout
 
 ```
-src/pa_tta/
-  model/ methods/ groundtruth/ axes/ adapters/    the library
+src/pa_t2a/
+  model/ methods/ groundtruth/ axes/ adapters/   the library
   corpus.py names.py predictors.py stats.py paths.py
-  exp/            the experiments, each writing one kind of file in data/scores/
-    groundtruth/  the removal effects: phi, exact pairs, triples, sizes 4 and 5
-    attribution/  AtMan, Chefer, Grad-CAM on the same captions
-    regeneration/ delete the named word, generate again, classify
-    diagnostics/  what the design choices cost: arm A, the fp16 floor, large v
+  exp/            what produced data/scores/
+    groundtruth/  the removal effects, and the embedding displacement of Table 1
+    attribution/  AtMan, Chefer and Grad-CAM word scores on the same prompts
+    regeneration/ generate again under a mask, then read PaSST
   utils/
-    tables/       the four table programs
-    prepare/      caption fetch, candidate selection
-  checks/         does our AtMan equal the authors' AtMan, and does the library
-                  still compute what the experiments computed
-scripts/          bash entry points: fetch, tables, check
-data/scores/      the per-caption measurements every table is built from
-data/baseline/    the same tables, frozen, with MD5SUMS
+    tables/       one program per table in the paper
+    prepare/      prompt-text fetch, and word selection for the regeneration axis
+  checks/         our ports against the authors' own code
+scripts/          fetch.sh, tables.sh, check.sh
+data/scores/      the per-caption removal effects and word scores
+data/baseline/    the tables, frozen, with MD5SUMS
 reference/        the authors' own implementations, the oracle for checks/
 ```
 
-`data/scores/curve_*` is measured but no table prints it: contamination at sizes
-one to eight on a caption set held fixed at 546 and 919, so the sizes compare
-like with like where the per-size table's sample shrinks.
-
 ## Not in the repository
 
-Model weights, the AudioGen/EnCodec checkpoints, the fixed EnCodec targets, the
-AudioGenX explainer masks, the generated audio, and the corpus audio.
+Model weights, the AudioGen and EnCodec checkpoints, the audio token sequences,
+AudioGenX's learned masks, the regenerated audio, and the datasets' audio.
 
-Two things `scripts/fetch.sh` obtains instead, because this repository's MIT
-licence cannot cover them. **Captions**: only a key and a SHA-256 per caption are
-stored, in `data/manifest_<corpus>.csv`; the join is on the key, not on row
-order, and all 2,045 hashes are verified. AudioCaps is academic-use-only and
-Clotho's captions are non-commercial. **The AtMan reference implementation**,
-CC BY-NC-SA 4.0. `reference/README.md` carries the terms of everything under it.
+Two things `scripts/fetch.sh` obtains instead, because our MIT licence cannot
+cover them:
+
+- **The prompts**, from AudioCaps and Clotho. `content` and `ntok` are computed
+  from the words, so the text is needed; only a key and a SHA-256 per prompt are
+  stored, in `data/manifest_<corpus>.csv`. The join is on the key, not on row
+  order, and all 2,045 hashes are verified. The AudioCaps captions are
+  distributed under the MIT License. The Clotho captions are distributed by the
+  Audio Research Group at Tampere University under a license limited to
+  experimental and non-commercial use.
+- **The AtMan reference implementation**, CC BY-NC-SA 4.0. `reference/README.md`
+  gives the terms of everything under that directory.
 
 ## References
 
-AudioGen — F. Kreuk et al., *AudioGen: Textually Guided Audio Generation*, ICLR 2023.
+[1] F. Kreuk et al., "AudioGen: Textually guided audio generation," ICLR 2023.
 
-AudioGenX — H. Kim et al., *AudioGenX: Explainability on Text-to-Audio Generative Models*, 2025.
+[2] H. Kang, G. Han, Y. Jeong, H. Park, "AudioGenX: Explainability on text-to-audio generative models," AAAI 2025.
 
-AtMan — B. Deiseroth et al., *AtMan: Understanding Transformer Predictions Through Memory Efficient Attention Manipulation*, NeurIPS 2023.
+[8] K. Koutini, J. Schlüter, H. Eghbal-zadeh, G. Widmer, "Efficient training of audio transformers with patchout," Interspeech 2022.
 
-Chefer et al. — *Generic Attention-model Explainability for Interpreting Bi-Modal and Encoder-Decoder Transformers*, ICCV 2021.
+[9] C. D. Kim, B. Kim, H. Lee, G. Kim, "AudioCaps: Generating captions for audios in the wild," NAACL 2019.
 
-Grad-CAM for transformers — Chefer et al., *Transformer Interpretability Beyond Attention Visualization*, CVPR 2021.
+[10] K. Drossos, S. Lipping, T. Virtanen, "Clotho: An audio captioning dataset," ICASSP 2020.
 
-ContextCite — B. Cohen-Wang et al., *ContextCite: Attributing Model Generation to Context*, NeurIPS 2024.
+[13] C. Raffel et al., "Exploring the limits of transfer learning with a unified text-to-text transformer," JMLR 2020.
 
-AudioCaps — C. D. Kim et al., *AudioCaps: Generating Captions for Audios in The Wild*, NAACL-HLT 2019.
+[14] A. Défossez, J. Copet, G. Synnaeve, Y. Adi, "High fidelity neural audio compression," TMLR 2023.
 
-Clotho — K. Drossos, S. Lipping, T. Virtanen, *Clotho: An Audio Captioning Dataset*, ICASSP 2020.
+[15] B. Deiseroth et al., "AtMan: Understanding transformer predictions through memory efficient attention manipulation," NeurIPS 2023.
 
-PaSST — K. Koutini et al., *Efficient Training of Audio Transformers with Patchout*, Interspeech 2022.
+[16] H. Chefer, S. Gur, L. Wolf, "Generic attention-model explainability for interpreting bi-modal and encoder-decoder transformers," ICCV 2021.
+
+[17] R. R. Selvaraju et al., "Grad-CAM: Visual explanations from deep networks via gradient-based localization," ICCV 2017.
+
+[18] M. Honnibal, I. Montani, S. Van Landeghem, A. Boyd, "spaCy: Industrial-strength natural language processing in Python," 2020.
+
+[19] T. Kudo, J. Richardson, "SentencePiece: A simple and language independent subword tokenizer and detokenizer for neural text processing," EMNLP 2018.

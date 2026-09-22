@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Print every table in the paper. CPU, no model, no classifier: they are rebuilt
-# from the per-caption scores in data/scores/.
+# Print the tables of the paper. CPU only: they are rebuilt from the per-caption
+# removal effects in data/scores/.
 #
 #   bash scripts/tables.sh              # AudioCaps
-#   bash scripts/tables.sh clotho       # the second corpus
+#   bash scripts/tables.sh clotho       # Clotho
 #
-# The agreement table needs the caption text for its `content` row:
-#   bash scripts/fetch.sh
+# Table 3's `content` row needs the prompt text: bash scripts/fetch.sh
 set -uo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 DS="${1:-test}"
@@ -17,15 +16,17 @@ table () {                      # table <heading> <module> [args...]
     uv run python -m "$@"
 }
 
-table "agreement axis -- how well each method reproduces the exact pair effect" \
-      pa_tta.utils.tables.agreement --dataset "$DS" --pos
-for size in 3 4; do
-    table "agreement axis, scored against removals of exactly $size words" \
-          pa_tta.utils.tables.agreement --dataset "$DS" --pos --size "$size"
+table "Table 1 -- displacement of the remaining embeddings" \
+      pa_t2a.utils.tables.displacement
+table "Table 2 -- contaminated removals, C(n)" \
+      pa_t2a.utils.tables.contamination --dataset "$DS"
+for size in 2 3 4; do
+    table "Table 3 -- agreement axis, removals of $size words" \
+          pa_t2a.utils.tables.agreement --dataset "$DS" --pos --size "$size"
 done
-table "regeneration axis -- delete the named word, generate again, classify" \
-      pa_tta.utils.tables.regeneration --dataset "$DS"
-table "expansion -- order-1/2/3 reconstruction, the Mobius check, additive R^2" \
-      pa_tta.utils.tables.expansion --dataset "$DS"
-table "contamination -- how often removing part of a caption hurts more than all of it" \
-      pa_tta.utils.tables.contamination --dataset "$DS"
+table "Table 4 -- what each of the three properties of a removal is worth" \
+      pa_t2a.utils.tables.properties --size 4
+table "Table 5 -- regeneration axis, factual and counterfactual masks" \
+      pa_t2a.utils.tables.regeneration --dataset "$DS"
+table "expansion -- the Mobius check behind the bound of four words" \
+      pa_t2a.utils.tables.expansion --dataset "$DS"

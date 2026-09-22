@@ -1,5 +1,5 @@
 [project]
-name = "pa-tta"
+name = "pa-t2a"
 version = "0.1.0"
 description = "Do evaluations of prompt attribution agree with the model's behavior? A study in text-to-audio generation"
 readme = "README.md"

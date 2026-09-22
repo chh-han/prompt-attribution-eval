@@ -1,6 +1,6 @@
 # Vendored reference implementations — DO NOT EDIT
 
-These are the **original authors' own** files. `pa_tta.checks.baseline_equivalence`
+These are the **original authors' own** files. `pa_t2a.checks.baseline_equivalence`
 checks our ports against them numerically, and a method appears in a table under
 its published name only if that check passes. Two earlier ports failed it: a
 post-softmax zeroing labelled "AtMan", and a rollout-free layer sum labelled
@@ -34,7 +34,7 @@ https://github.com/samiraabnar/attention_flow for `compute_rollout_attention`.
 
 ## Our ports are ours
 
-`src/pa_tta/methods/{atman,chefer,gradcam}.py` are independent
+`src/pa_t2a/methods/{atman,chefer,gradcam}.py` are independent
 reimplementations, written against the papers and checked against these files.
 They share no line with the upstream sources — including AtMan's — and are MIT
 like the rest of the library. The defaults our AtMan port takes from the

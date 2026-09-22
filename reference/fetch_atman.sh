@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fetch the two AtMan reference files that this repository does not redistribute.
 #
-# They are the authors' own implementation, and `pa_tta.checks.baseline_equivalence`
+# They are the authors' own implementation, and `pa_t2a.checks.baseline_equivalence`
 # checks our port against them numerically -- a method carries its published name
 # only if that check passes. We cannot ship them: AtMan is released under
 # CC BY-NC-SA 4.0, which is a NonCommercial ShareAlike licence and therefore
@@ -33,7 +33,7 @@ AtMan (Deiseroth et al., NeurIPS 2023), licensed CC BY-NC-SA 4.0 -- see
 does not apply to these files.** They are not redistributed by it; this
 directory is git-ignored.
 
-Never edit them: they are the oracle for `pa_tta.checks.baseline_equivalence`.
+Never edit them: they are the oracle for `pa_t2a.checks.baseline_equivalence`.
 EOF
 echo
 echo "done -> reference/atman/"
