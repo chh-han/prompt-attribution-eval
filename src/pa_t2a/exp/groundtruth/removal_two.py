@@ -24,7 +24,7 @@ an earlier sampled run on TWENTY captions. Re-run on 100 they are 6.9% and
 29.8% (Clotho 3.6% / 21.5%) -- the |v|=4 figure was nearly double the truth.
 Worse, |v|=3, the size the cut actually falls on, had never been measured at all.
 
-`ctxcite_triples.py` enumerated it exhaustively (279,425 triples on AudioCaps,
+`removal_three.py` enumerated it exhaustively (279,425 triples on AudioCaps,
 245,334 on Clotho). There is NO cliff at 3: contamination goes 0.80% -> 1.11% ->
 1.15% per subset. So the cut is not justified by a size-3 blow-up. Two other
 things justify it, and they are what should be cited:
@@ -44,8 +44,8 @@ The cheap region is still the exact region -- for a different reason than stated
 
 COST: 1 + L + L(L-1)/2 forwards per caption, ~10 s at L=10 on a GH200.
 
-    python -m pa_t2a.exp.groundtruth.ctxcite_pairs --dataset test --limit 1000 --fp32 \
-        --out data/scores/ctxpairs_test_1000_fp32.json
+    python -m pa_t2a.exp.groundtruth.removal_two --dataset test --limit 1000 --fp32 \
+        --out data/scores/removal_two_test.json
 """
 
 import argparse

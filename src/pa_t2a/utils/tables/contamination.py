@@ -42,12 +42,12 @@ def main() -> int:
     args = ap.parse_args()
 
     p = score_paths(args.dataset, paths.SCORES)
-    c = Contamination.from_effects(RemovalEffects.load(p["pairs"], p["triples"]))
+    c = Contamination.from_effects(RemovalEffects.load(p["two"], p["three"]))
     # `curve_*` is deliberately not merged. It is the same criterion measured on
     # a caption set held fixed across sizes, so pooling it in would count those
     # captions twice. The loop used to read it and then throw it away, which
     # cost the I/O and looked like an oversight; it is now simply not read.
-    for key in ("removals", "size5"):
+    for key in ("four", "five"):
         extra = Contamination.from_files(p[key])
         if extra.sizes:
             c = c.merged_with(extra)

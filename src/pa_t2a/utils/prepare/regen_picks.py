@@ -30,7 +30,7 @@ def main() -> int:
     tok = AutoTokenizer.from_pretrained("google-t5/t5-base")
     DS = args.dataset
     N = {"test": 1000, "clotho": 1045}[DS]
-    P = {r["index"]: r for r in json.load(open(f'{paths.SCORES}/ctxpairs_{DS}_{N}_fp32.json'))}
+    P = {r["index"]: r for r in json.load(open(f'{paths.SCORES}/removal_two_{DS}_{N}_fp32.json'))}
     C = {r["index"]: r for r in json.load(open(f'{paths.SCORES}/chefer_{DS}_{N}.json'))}
     # AtMan (original defaults) and Grad-CAM-a join the regeneration axis: under
     # the "results depend on the evaluation" framing, an operator that shares ours

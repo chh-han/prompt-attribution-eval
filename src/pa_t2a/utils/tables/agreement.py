@@ -83,7 +83,7 @@ def main() -> int:
     if args.size > 2:
         from pa_t2a.groundtruth.effects import RemovalEffects
         p = score_paths(args.dataset, results)
-        effects = RemovalEffects.load(p["pairs"], p["triples"], p["removals"])
+        effects = RemovalEffects.load(p["two"], p["three"], p["four"])
     axis = AgreementAxis(corpus, effects)
     n_removals = sum(len(axis._targets(i, args.size)[1])
                      for i in corpus.indices

@@ -2,7 +2,7 @@
 
 WHAT ITS PREDECESSOR FAILED TO RULE OUT
 ---------------------------------------
-`ctxcite_pairs.py` stops at 2, and the bound is justified by contamination,
+`removal_two.py` stops at 2, and the bound is justified by contamination,
 which sampled |v| in {1,2,4,8}: contamination (a subset that hurts MORE than
 deleting the whole caption) is 1% at 2 and 12% at 4. **3 was never measured.**
 So "we cut at 2" currently rests on interpolating across the one size where the
@@ -30,7 +30,7 @@ This script closes both by enumerating EVERY triple:
 
 REUSED, NOT RECOMPUTED
 ----------------------
-D(j) and D(j,k) come from `data/scores/ctxpairs_*_fp32.json` -- the same fp32
+D(j) and D(j,k) come from `data/scores/removal_two_*_fp32.json` -- the same fp32
 run. f(full) and every D(j) are recomputed anyway and checked against the stored
 values; the max deviation is printed and a deviation above --tol is a hard
 failure, because a silent mismatch would corrupt I3 while leaving it plausible.
@@ -39,8 +39,8 @@ COST: 2 + L + C(L,3) forwards per caption (~279k over AudioCaps 1000, ~245k over
 Clotho 1045). Chunk with --chunk/--nchunk, which strides by caption so the
 chunks balance despite C(L,3) growing as L^3.
 
-    DATASET=test PAIRS=ctxpairs_test_1000_fp32.json sbatch --array=0-7 \
-        pa_t2a.exp.groundtruth.ctxcite_triples --chunk C --nchunk 8
+    DATASET=test PAIRS=removal_two_test.json sbatch --array=0-7 \
+        pa_t2a.exp.groundtruth.removal_three --chunk C --nchunk 8
 """
 
 import argparse
@@ -138,7 +138,7 @@ def main() -> int:
         # TWO references, because "removing everything" is operator-dependent and
         # the two disagree. d_all drops every word ROW (the embedding removal of Eq. (1), the same operator
         # every D(v) here uses, leaving </s>); d_empty RE-ENCODES the empty string
-        # (deleting from the string and re-encoding, what ctxcite_subsetsize.py used). Contamination is reported
+        # (deleting from the string and re-encoding). Contamination is reported
         # against both -- picking one silently would make the range claim rest on
         # an operator choice nobody stated.
         d_all = f0 - score(inst, drop_rows(inst.cond_tensors,
@@ -191,7 +191,6 @@ def main() -> int:
     print(f"  median |I3|                     = {np.median(np.abs(I3)):.5f}")
     print(f"  contamination vs arm-B all-rows = {100 * (D3 > DA).mean():.2f}%")
     print(f"  contamination vs arm-A empty    = {100 * (D3 > DE).mean():.2f}%")
-    print(f"  (|v|=1,2 and the R^2 ladder: ctxcite_triples_analyze.py)")
 
     if args.out:
         json.dump(rows, open(args.out, "w"))

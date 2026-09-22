@@ -28,7 +28,7 @@ def main() -> int:
     args = ap.parse_args()
 
     p = score_paths(args.dataset, paths.SCORES)
-    fx = RemovalEffects.load(p["pairs"], p["triples"])
+    fx = RemovalEffects.load(p["two"], p["three"])
     n_triples = sum(len(fx.triples(i)) for i in fx.indices)
     print(f"{args.dataset}: {len(fx.indices)} captions, {n_triples} enumerated triples\n")
 

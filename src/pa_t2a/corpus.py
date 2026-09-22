@@ -22,8 +22,8 @@ import numpy as np
 
 from pa_t2a import paths
 
-CORPORA = {"test": ("ctxpairs_test_1000_fp32.json", 1000),
-           "clotho": ("ctxpairs_clotho_1045_fp32.json", 1045)}
+CORPORA = {"test": ("removal_two_test.json", 1000),
+           "clotho": ("removal_two_clotho.json", 1045)}
 MIN_WORDS = 3
 
 #: Which stored file holds which enumerated size, as globs because the larger
@@ -32,10 +32,10 @@ MIN_WORDS = 3
 #: of them kept its own copy of the pair filenames, which would have gone on
 #: reading a stale file if CORPORA ever changed.
 _SCORE_FILES = {
-    "pairs": None,                                      # from CORPORA
-    "triples": "ctxtriples_{ds}_c*.json",
-    "removals": "removals_{ds}_k*_c*.json",
-    "size5": "size5_{ds}_c*.json",
+    "two": None,                                        # from CORPORA
+    "three": "removal_three_{ds}_c*.json",
+    "four": "removal_four_{ds}_c*.json",
+    "five": "removal_five_{ds}_c*.json",
     # `curve` is measured on a caption set held FIXED across sizes, so its rates
     # compare like with like where the per-size table's sample shrinks (995 down
     # to 810 as the shorter captions stop admitting a subset). It reaches size 8.
@@ -52,7 +52,7 @@ def score_paths(name: str, results_dir: str | None = None) -> dict[str, str]:
     if name not in CORPORA:
         raise KeyError(f"unknown corpus {name!r}; known: {sorted(CORPORA)}")
     results_dir = results_dir or paths.SCORES
-    out = {"pairs": os.path.join(results_dir, CORPORA[name][0])}
+    out = {"two": os.path.join(results_dir, CORPORA[name][0])}
     out.update({k: os.path.join(results_dir, v.format(ds=name))
                 for k, v in _SCORE_FILES.items() if v})
     return out

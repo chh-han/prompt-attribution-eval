@@ -68,7 +68,7 @@ def main() -> int:
         effects = None
         if args.size > 2:
             p = score_paths(ds)
-            effects = RemovalEffects.load(p["pairs"], p["triples"], p["removals"])
+            effects = RemovalEffects.load(p["two"], p["three"], p["four"])
         axis = AgreementAxis(corpus, effects)
         preds = build(ds)
         for key, pred in preds.items():

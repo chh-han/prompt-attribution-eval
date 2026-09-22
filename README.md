@@ -60,20 +60,20 @@ environments, because audiocraft pins one `transformers` and PaSST pulls
 # the audio token sequence Z, once per corpus
 python -m pa_t2a.exp.groundtruth.gen_corpus_sequences --dataset clotho --n 1045 --chunk 8
 # phi and every removal of two words, exhaustively
-python -m pa_t2a.exp.groundtruth.ctxcite_pairs --dataset test --limit 1000 --fp32 \
-    --out data/scores/ctxpairs_test_1000_fp32.json
+python -m pa_t2a.exp.groundtruth.removal_two --dataset test --limit 1000 --fp32 \
+    --out data/scores/removal_two_test.json
 # every removal of three words, in chunks: --chunk 0..7
-python -m pa_t2a.exp.groundtruth.ctxcite_triples --dataset test --limit 1000 --fp32 \
-    --pairs data/scores/ctxpairs_test_1000_fp32.json --chunk 0 --nchunk 8 \
-    --out data/scores/ctxtriples_test_c0of8.json
+python -m pa_t2a.exp.groundtruth.removal_three --dataset test --limit 1000 --fp32 \
+    --pairs data/scores/removal_two_test.json --chunk 0 --nchunk 8 \
+    --out data/scores/removal_three_test_c0of8.json
 # four words, exhaustively, in chunks: --chunk 0..15
-python -m pa_t2a.exp.groundtruth.measure_removals --dataset test --size 4 \
-    --chunk 0 --nchunk 16 --out data/scores/removals_test_k4_c0of16.json
+python -m pa_t2a.exp.groundtruth.removal_n --dataset test --size 4 \
+    --chunk 0 --nchunk 16 --out data/scores/removal_four_test_c0of16.json
 # five words, 64 removals per prompt, for C(5) only
-python -m pa_t2a.exp.groundtruth.measure_removals --dataset test --sizes 5 --samples 64 \
-    --min-words 0 --chunk 0 --nchunk 16 --out data/scores/size5_test_c0of16.json
+python -m pa_t2a.exp.groundtruth.removal_n --dataset test --sizes 5 --samples 64 \
+    --min-words 0 --chunk 0 --nchunk 16 --out data/scores/removal_five_test_c0of16.json
 # the post-softmax mask, the reference variant of Table 3
-python -m pa_t2a.exp.groundtruth.measure_effects --dataset test --limit 1000 \
+python -m pa_t2a.exp.groundtruth.removal_effects --dataset test --limit 1000 \
     --operator post_softmax --out data/scores/postsoftmax_test_1000.json
 # Table 1: what re-encoding moves in the words that stay
 python -m pa_t2a.exp.groundtruth.embedding_displacement --dataset test --limit 1000 \
