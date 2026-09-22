@@ -1,164 +1,157 @@
 # Do Evaluations of Prompt Attribution Agree with the Model's Behavior? A Study in Text-to-Audio Generation
 
-Attribution methods get compared against each other, but there is nothing to
-compare them *to*. In text-to-audio generation that reference can be computed:
-AudioGen is autoregressive, so the likelihood of a fixed generated sequence is
-exact, and captions are short enough to enumerate every one- and two-word
-removal rather than sample it.
+Code and measurements for the paper. Attribution methods get compared against
+each other, but there is nothing to compare them *to*. In text-to-audio
+generation that reference can be computed: AudioGen is autoregressive, so the
+likelihood of a fixed generated sequence is exact, and captions are short enough
+to enumerate every one- and two-word removal rather than sample it.
 
 ```
 f(v)  = log p_AudioGen(Z | U_v)     Z is the sequence the original caption generated
 D(v)  = f(empty) - f(v)             phi(j) = D(j),  I(j,k) = D(j,k) - D(j) - D(k)
 ```
 
-`U_v` deletes the key/value rows of the removed words from cross-attention. The
-reference is exact **under a stated removal operator**, not operator-independent
-— measuring what that choice is worth is the point. Corpora: AudioCaps test
-(1000 captions) and Clotho evaluation (1045).
+`U_v` deletes the key/value rows of the removed words from cross-attention.
+Corpora: AudioCaps test (1000 captions) and Clotho evaluation (1045).
 
-## Setup
+## Reproducing the tables
+
+No GPU, no model, no audio classifier — every table is rebuilt from the
+per-caption measurements in `data/scores/`.
 
 ```bash
-uv sync --group analysis                      # CPU, that is all the tables need
-uv run python scripts/fetch_captions.py       # captions are fetched, not shipped
-bash reference/fetch_atman.sh                 # AtMan oracle, CC BY-NC-SA
+uv sync                    # CPU dependencies
+bash scripts/fetch.sh      # caption text and the AtMan reference (see below)
+
+bash scripts/tables.sh            # AudioCaps
+bash scripts/tables.sh clotho     # Clotho
 ```
 
-Neither fetch is bundled for licensing reasons, and both verify what they
-download — see [Not included](#not-included).
+That prints, in order: the agreement axis under both aggregation conventions and
+again against removals of exactly three and four words; the regeneration axis;
+the order-1/2/3 expansion with the Möbius check and the additive R²; and the
+contamination rate at each removal size.
 
-## Tables
+`data/baseline/` holds the same output, frozen, so a change of code cannot move
+a number unnoticed — `md5sum -c data/baseline/MD5SUMS` after any edit. The
+AudioGenX row needs that method's explainer masks, which are not redistributed;
+without `--masks DIR` the row is skipped and says so rather than being computed
+on fewer captions.
 
-Every table rebuilds from the committed per-caption scores, on a CPU, with no
-model and no classifier. `--dataset clotho` for the second corpus.
+## Checking the ports
+
+A method is reported under its published name only if our implementation matches
+the authors' own code, on synthetic tensors:
 
 ```bash
-# agreement axis, both aggregation conventions; --size 3|4 scores larger removals
-uv run python scripts/table_agreement.py     --dataset test --pos
-# regeneration axis, both panels, seed floors
-uv run python scripts/table_regeneration.py  --dataset test
-# order-1/2/3 reconstruction, the Mobius check, additive R^2
-uv run python scripts/table_expansion.py     --dataset test
-# contamination rate at each removal size
-uv run python scripts/table_contamination.py --dataset test
+bash scripts/check.sh      # 15 checks
 ```
 
-`baseline/` holds the output of these commands with `MD5SUMS`, and
-`baseline/pre_refactor/` the output of the scripts that produced the published
-numbers. The AudioGenX row needs that method's explainer masks, which are not
-redistributed; without `--masks DIR` the row is skipped and says so.
+Four of them read the AtMan reference; without it they report `SKIP`, and a skip
+is not a pass. Two earlier ports failed this check — a post-softmax zeroing
+labelled "AtMan", and a rollout-free layer sum labelled "Chefer".
 
-## Scores, on a GPU
+## Re-measuring from the model
 
-Needs AudioGen through audiocraft and the fixed EnCodec targets under
-`$PA_TTA_AUDIOGENX/data/<corpus>/`. Two environments, because audiocraft pins
-one `transformers` and PaSST pulls `timm`/`torchvision` which breaks it: build
-one from `requirements-audiogenx.lock`, and one with PaSST for the stages marked
-below. Every stage below is one command; each script's docstring repeats it.
+`data/scores/` was produced on a GPU with AudioGen through audiocraft and the
+fixed EnCodec targets under `$PA_TTA_AUDIOGENX/data/<corpus>/`. Two
+environments, because audiocraft pins one `transformers` and PaSST pulls
+`timm`/`torchvision` which breaks it: build one from
+`requirements-audiogenx.lock`, and one with PaSST for the two stages marked.
 
 ```bash
-# fixed targets Z, once per corpus
-python scripts/gen_corpus_sequences.py --dataset clotho --n 1045 --chunk 8
+# the fixed target Z, once per corpus
+python -m pa_tta.measure.gen_corpus_sequences --dataset clotho --n 1045 --chunk 8
 # phi and the per-step profiles
-python scripts/contextcite_loo.py --dataset test --limit 200     --out results/scores/ctxcite_test_200.json
+python -m pa_tta.measure.contextcite_loo --dataset test --limit 200 \
+    --out data/scores/ctxcite_test_200.json
 # exhaustive pairs -- fp32 is not optional, the fp16 floor is the same order as
 # the median interaction
-python scripts/ctxcite_pairs.py --dataset test --limit 1000 --fp32     --out results/scores/ctxpairs_test_1000_fp32.json
+python -m pa_tta.measure.ctxcite_pairs --dataset test --limit 1000 --fp32 \
+    --out data/scores/ctxpairs_test_1000_fp32.json
 # exhaustive triples, in chunks: --chunk 0..7
-python scripts/ctxcite_triples.py --dataset test --limit 1000 --fp32     --pairs results/scores/ctxpairs_test_1000_fp32.json --chunk 0 --nchunk 8     --out results/scores/ctxtriples_test_c0of8.json
+python -m pa_tta.measure.ctxcite_triples --dataset test --limit 1000 --fp32 \
+    --pairs data/scores/ctxpairs_test_1000_fp32.json --chunk 0 --nchunk 8 \
+    --out data/scores/ctxtriples_test_c0of8.json
 # size four exhaustively, in chunks: --chunk 0..15
-python scripts/measure_removals.py --dataset test --size 4 --chunk 0 --nchunk 16     --out results/scores/removals_test_k4_c0of16.json
-# size five, sampled at 64 subsets per caption
-python scripts/measure_removals.py --dataset test --sizes 5 --samples 64     --min-words 0 --chunk 0 --nchunk 16     --out results/scores/size5_test_c0of16.json
-# the post-softmax reference point
-python scripts/measure_effects.py --dataset test --limit 1000     --operator post_softmax --out results/scores/eq2occl_test_1000.json
-# the three methods; --verify runs their shape checks first
-python scripts/atman_run.py   --dataset test --limit 1000 --out results/scores/atman_test_1000.json
-python scripts/chefer_run.py  --dataset test --limit 1000 --out results/scores/chefer_test_1000.json
-python scripts/gradcam_run.py --dataset test --limit 1000 --out results/scores/gradcam_test_1000.json
+python -m pa_tta.measure.measure_removals --dataset test --size 4 \
+    --chunk 0 --nchunk 16 --out data/scores/removals_test_k4_c0of16.json
+# size five, 64 subsets per caption
+python -m pa_tta.measure.measure_removals --dataset test --sizes 5 --samples 64 \
+    --min-words 0 --chunk 0 --nchunk 16 --out data/scores/size5_test_c0of16.json
+# the post-softmax removal operator
+python -m pa_tta.measure.measure_effects --dataset test --limit 1000 \
+    --operator post_softmax --out data/scores/eq2occl_test_1000.json
+# the three methods
+python -m pa_tta.measure.atman_run   --dataset test --limit 1000 --out data/scores/atman_test_1000.json
+python -m pa_tta.measure.chefer_run  --dataset test --limit 1000 --out data/scores/chefer_test_1000.json
+python -m pa_tta.measure.gradcam_run --dataset test --limit 1000 --out data/scores/gradcam_test_1000.json
 # what re-encoding moves in the words that were NOT removed
-python scripts/ctxcite_armA_collateral.py --dataset test --limit 1000     --out results/scores/armA_test_1000.json
-# regeneration axis: pick, generate, then score in the PaSST environment
-python scripts/regen_methods_pick.py --dataset test
-python scripts/regen_methods_gen.py --seeds 5     --picks datasets/regen_methods/picks.json --outdir datasets/regen_methods
-python scripts/regen_methods_eval.py  --dir datasets/regen_methods --out results/scores/regen_methods_passt.json
-python scripts/regen_methods_embed.py --dir datasets/regen_methods --out results/scores/regen_methods_embed.json
+python -m pa_tta.measure.ctxcite_armA_collateral --dataset test --limit 1000 \
+    --out data/scores/armA_test_1000.json
+# regeneration axis: pick the words, generate, then score  [PaSST for the last two]
+python -m pa_tta.prepare.regen_picks --dataset test
+python -m pa_tta.measure.regen_methods_gen --seeds 5 \
+    --picks datasets/regen_methods/picks.json --outdir datasets/regen_methods
+python -m pa_tta.measure.regen_methods_eval  --dir datasets/regen_methods --out data/scores/regen_methods_passt.json
+python -m pa_tta.measure.regen_methods_embed --dir datasets/regen_methods --out data/scores/regen_methods_embed.json
 ```
 
-The SLURM wrappers these were run under are not in the repository: a partition,
-a time limit and a chunk count are one cluster's, and the commands above are
-what they executed.
-
-## Gates
-
-A method carries its published name only if its port matches the authors' own
-code, and a table is trusted only if the library still computes what the
-original scripts did.
+Two further checks need the model, and confirm the library still computes what
+those programs do:
 
 ```bash
-# ports vs reference/, CPU, no model
-uv run python tests/test_baseline_equivalence.py
-# the library vs the code path that produced the published numbers  [GPU]
-python gates/check_operator_equivalence.py --dataset test --limit 10
-# end-to-end vs the stored scores                                   [GPU]
-python scripts/measure_effects.py --dataset test --limit 20 --operator post_softmax     --out /tmp/measure_post_softmax_test.json
-python gates/check_measure_matches_stored.py test 20
-# AtMan's wiring on the real checkpoint                             [GPU]
-python gates/probe_atman_hook.py
+python -m pa_tta.checks.operator_equivalence --dataset test --limit 10
+python -m pa_tta.checks.atman_hook
 ```
-
-The first gate is why the measurement scripts do not import the library: they
-are the independent code path it is checked against. Two earlier ports failed
-it — a post-softmax zeroing labelled "AtMan", and a rollout-free layer sum
-labelled "Chefer".
 
 ## Layout
 
-| | |
-|---|---|
-| `src/pa_tta/` | the library: corpora, removal operators, the likelihood, the axes. No entry points |
-| `scripts/` | the entry points, one stage each. The four `table_*.py` are thin CLIs over the library; the measurement scripts deliberately are not (see Gates) |
-| `results/scores/` | the per-caption scores every table is built from |
-| `baseline/` | frozen table output, so a refactor cannot move a number unnoticed |
-| `gates/`, `tests/` | the equivalence checks |
-| `reference/` | the original authors' implementations, the oracle for those checks |
+```
+src/pa_tta/        all the code
+  tables/          the four table programs
+  measure/         one program per measurement stage, GPU
+  prepare/         caption fetch and candidate selection, CPU
+  checks/          the port and operator checks
+  model/ methods/ groundtruth/ axes/ adapters/   the library proper
+scripts/           bash entry points: fetch, tables, check
+data/scores/       the per-caption measurements every table is built from
+data/baseline/     the same tables, frozen, with MD5SUMS
+reference/         the authors' own implementations, the oracle for the checks
+```
 
-Stored files keep the keys they were written with — they are the evidence — and
-`src/pa_tta/names.py` translates on read, raising on an unknown key. Two row
-groups are not competitors: **reference points** answer phi's question under a
-different removal operator, and **prompt-only baselines** read the prompt and
-nothing else (not model-free: `ntok` uses the T5 tokenizer).
+`data/scores/curve_*` is measured but no table prints it: contamination at sizes
+one to eight on a caption set held fixed at 546 and 919, so the sizes compare
+like with like where the per-size table's sample shrinks.
 
-`results/scores/curve_*` is measured but unused by any table: contamination at
-sizes one to eight on a caption set held fixed at 546 and 919.
-
-## Not included
+## Not in the repository
 
 Model weights, the AudioGen/EnCodec checkpoints, the fixed EnCodec targets, the
-AudioGenX explainer masks, the generated audio, and the corpus audio. A table
-that needs a missing input says so rather than scoring a smaller sample.
+AudioGenX explainer masks, the generated audio, and the corpus audio.
 
-Two things are fetched rather than bundled, because this repository's licence
-cannot cover them:
+Two things `scripts/fetch.sh` obtains instead, because this repository's MIT
+licence cannot cover them. **Captions**: only a key and a SHA-256 per caption are
+stored, in `data/manifest_<corpus>.csv`; the join is on the key, not on row
+order, and all 2,045 hashes are verified. AudioCaps is academic-use-only and
+Clotho's captions are non-commercial. **The AtMan reference implementation**,
+CC BY-NC-SA 4.0. `reference/README.md` carries the terms of everything under it.
 
-- **Captions**, which `content` and `ntok` are computed from. What ships is
-  `data/manifest_<corpus>.csv`: per index, the key identifying the row upstream
-  and a SHA-256 of the caption. The join is **on the key, not on row order** —
-  ours is not AudioCaps' order — and all 2,045 hashes are verified, writing
-  nothing if one fails. AudioCaps is academic-use-only, Clotho's captions
-  non-commercial.
-- **The AtMan reference**, CC BY-NC-SA 4.0. Without it four checks report `SKIP`
-  and the rest of the gate still runs. A skip is not a pass: the AtMan row is
-  not earned until those four have run against the real files.
+## References
 
-The preregistrations are not included; where a script says a statistic was
-preregistered, that is what it refers to.
+AudioGen — F. Kreuk et al., *AudioGen: Textually Guided Audio Generation*, ICLR 2023.
 
-## License
+AudioGenX — H. Kim et al., *AudioGenX: Explainability on Text-to-Audio Generative Models*, 2025.
 
-MIT (`LICENSE`) for everything in the repository. `THIRD_PARTY_NOTICES.md` gives
-the terms of what `reference/` vendors and of what the two fetch steps obtain.
+AtMan — B. Deiseroth et al., *AtMan: Understanding Transformer Predictions Through Memory Efficient Attention Manipulation*, NeurIPS 2023.
 
-## Citation
+Chefer et al. — *Generic Attention-model Explainability for Interpreting Bi-Modal and Encoder-Decoder Transformers*, ICCV 2021.
 
-Paper under submission; this section will carry the reference once it appears.
+Grad-CAM for transformers — Chefer et al., *Transformer Interpretability Beyond Attention Visualization*, CVPR 2021.
+
+ContextCite — B. Cohen-Wang et al., *ContextCite: Attributing Model Generation to Context*, NeurIPS 2024.
+
+AudioCaps — C. D. Kim et al., *AudioCaps: Generating Captions for Audios in The Wild*, NAACL-HLT 2019.
+
+Clotho — K. Drossos, S. Lipping, T. Virtanen, *Clotho: An Audio Captioning Dataset*, ICASSP 2020.
+
+PaSST — K. Koutini et al., *Efficient Training of Audio Transformers with Patchout*, Interspeech 2022.

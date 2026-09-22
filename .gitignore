@@ -45,11 +45,11 @@ JoPA/
 # AudioGenX upstream clone (reference only, audiocraft-based)
 audiogenX/
 
-# results/ carries only what the paper needs: the per-caption scores every table
-# is rebuilt from. Anything larger than that lives outside the repository.
-results/**/*.npz
-results/**/*.pt
-results/**/*.png
+# data/scores carries only what the tables are rebuilt from. Anything larger
+# than that lives outside the repository.
+data/scores/*.npz
+data/scores/*.pt
+data/scores/*.png
 
 # build artefacts
 src/*.egg-info/

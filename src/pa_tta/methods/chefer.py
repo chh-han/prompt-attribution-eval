@@ -6,7 +6,7 @@ The first attempt summed `ReLU(A * dA)` over layers. That is not Chefer -- the
 method's content is the ROLLOUT (`R += cam @ R`) and rule 10, which mixes the
 decoder-self and encoder-self relevance into the cross term. The four primitives
 below are ported from the authors' DETR generator (vendored in
-`reference/chefer/`), and `tests/test_baseline_equivalence.py` checks each one
+`reference/chefer/`), and `pa_tta.checks.baseline_equivalence` checks each one
 numerically against that file.
 
     avg_heads                  (grad * cam).clamp(min=0).mean(0)
@@ -84,7 +84,7 @@ def rule10_with_identity_encoder(R_ss, cam_sq, apply_normalization=True):
     R = I the numerator is 0 and so is the row sum, giving 0/0 -> NaN, which
     rule 10 then maps to 0 -- silently deleting the ENTIRE cross term. The
     limit is plainly I (there is no non-residual part to renormalise), so that
-    is what is used here. `tests/test_baseline_equivalence.py` pins this against
+    is what is used here. `pa_tta.checks.baseline_equivalence` pins this against
     the reference function on a non-degenerate R_qq, where both must agree.
     """
     R_ss_n = handle_residual(R_ss) if apply_normalization else R_ss

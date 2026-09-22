@@ -7,7 +7,7 @@ NOT AtMan -- it differs in three ways (no renormalisation, full removal instead
 of a factor, no conceptual suppression), so its number could not be reported
 under that name. This module ports the reference implementation
 (github.com/Aleph-Alpha-Research/AtMan, vendored in `reference/atman/`) and
-`tests/test_baseline_equivalence.py` checks it numerically against those files
+`pa_tta.checks.baseline_equivalence` checks it numerically against those files
 on synthetic tensors. Only what passes goes in a table.
 
 THE OPERATOR  (`manipulate_attention.py`, multiplicative=True, the default)
@@ -45,6 +45,8 @@ DEFAULTS ARE THE REFERENCE'S
 from __future__ import annotations
 
 import torch
+
+from pa_tta import paths
 
 SUPPRESSION_FACTOR = 0.1
 COSSIM_THRESHOLD = 0.6

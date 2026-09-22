@@ -6,7 +6,7 @@ Spearman undefined.
 
 The caption TEXT is not in those files and not in this repository: it belongs to
 the two corpora, whose terms are neither MIT nor the same as each other.
-`scripts/fetch_captions.py` rebuilds `data/<corpus>.csv` from upstream and
+`pa_tta.prepare.captions` rebuilds `data/<corpus>.csv` from upstream and
 verifies every caption against a shipped hash. Only the predictors that read
 words -- `content` and `ntok` -- need it, so everything else works without it,
 and `caption()` says what to run rather than failing on a missing key.
@@ -20,10 +20,11 @@ import os
 
 import numpy as np
 
+from pa_tta import paths
+
 CORPORA = {"test": ("ctxpairs_test_1000_fp32.json", 1000),
            "clotho": ("ctxpairs_clotho_1045_fp32.json", 1045)}
 MIN_WORDS = 3
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 #: Which stored file holds which enumerated size, as globs because the larger
 #: sizes were measured in chunks. This lives beside CORPORA because it is the
@@ -46,10 +47,11 @@ _SCORE_FILES = {
 }
 
 
-def score_paths(name: str, results_dir: str) -> dict[str, str]:
+def score_paths(name: str, results_dir: str | None = None) -> dict[str, str]:
     """Absolute paths, one per enumerated source, for `RemovalEffects.load`."""
     if name not in CORPORA:
         raise KeyError(f"unknown corpus {name!r}; known: {sorted(CORPORA)}")
+    results_dir = results_dir or paths.SCORES
     out = {"pairs": os.path.join(results_dir, CORPORA[name][0])}
     out.update({k: os.path.join(results_dir, v.format(ds=name))
                 for k, v in _SCORE_FILES.items() if v})
@@ -68,10 +70,11 @@ class Corpus:
         self._captions: dict[int, str] | None = None
 
     @classmethod
-    def load(cls, name: str, results_dir: str, picks: str | None = None) -> "Corpus":
+    def load(cls, name: str, results_dir: str | None = None,
+             picks: str | None = None) -> "Corpus":
         if name not in CORPORA:
             raise KeyError(f"unknown corpus {name!r}; known: {sorted(CORPORA)}")
-        path = os.path.join(results_dir, CORPORA[name][0])
+        path = os.path.join(results_dir or paths.SCORES, CORPORA[name][0])
         records = {r["index"]: r for r in json.load(open(path))}
         idx = sorted(records)
         if picks:
@@ -92,12 +95,13 @@ class Corpus:
         captions from the `content` row without changing anything visible.
         """
         if self._captions is None:
-            path = os.path.join(REPO, "data", f"{self.name}.csv")
+            path = os.path.join(paths.DATA, f"{self.name}.csv")
             if not os.path.exists(path):
                 raise CaptionsNotFetched(
                     f"{path} is missing. The caption text belongs to the corpora "
                     "and is not redistributed here; rebuild it with\n"
-                    f"    uv run python scripts/fetch_captions.py --dataset {self.name}\n"
+                    f"    bash scripts/fetch.sh    (or: python -m "
+                    f"pa_tta.prepare.captions --dataset {self.name})\n"
                     "Only the `content` and `ntok` predictors need it.")
             with open(path) as fh:
                 self._captions = {int(r["index"]): r["caption"]
@@ -105,7 +109,7 @@ class Corpus:
             if len(self._captions) != self.size:
                 raise ValueError(
                     f"{path} has {len(self._captions)} captions, expected "
-                    f"{self.size}; re-run scripts/fetch_captions.py --force")
+                    f"{self.size}; re-run with --force")
         return self._captions[i]
 
     def n_words(self, i: int) -> int:

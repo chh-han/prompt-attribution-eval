@@ -1,6 +1,6 @@
 # Vendored reference implementations — DO NOT EDIT
 
-These are the **original authors' own** files. `tests/test_baseline_equivalence.py`
+These are the **original authors' own** files. `pa_tta.checks.baseline_equivalence`
 checks our ports against them numerically, and a method appears in a table under
 its published name only if that check passes. Two earlier ports failed it: a
 post-softmax zeroing labelled "AtMan", and a rollout-free layer sum labelled
@@ -14,8 +14,6 @@ its upstream terms.
 | `chefer/ExplanationGenerator_DETR.py` | [Transformer-MM-Explainability](https://github.com/hila-chefer/Transformer-MM-Explainability) — Chefer et al., ICCV 2021 | MIT, © 2021 Hila Chefer | yes |
 | `gradcam/ViT_explanation_generator.py` | [Transformer-Explainability](https://github.com/hila-chefer/Transformer-Explainability) — Chefer et al., CVPR 2021 | MIT, © 2020 Hila Chefer | yes |
 | `atman/` | [AtMan](https://github.com/Aleph-Alpha-Research/AtMan) — Deiseroth et al., NeurIPS 2023 | **CC BY-NC-SA 4.0** | **no — fetch it** |
-
-Full notices: `../THIRD_PARTY_NOTICES.md`.
 
 ## AtMan is not redistributed
 
@@ -44,3 +42,71 @@ reference `Explainer.__init__` are facts about the method, recorded in that
 module's docstring: `suppression_factor=0.1`,
 `conceptual_suppression_threshold=0.6`,
 `modify_suppression_factor_based_on_cossim=True`, `multiplicative=True`.
+
+---
+
+# Notices
+
+The MIT licence of these two files requires their copyright notice to travel
+with them, so it is reproduced here in full.
+
+## reference/chefer/ExplanationGenerator_DETR.py
+
+Chefer et al., *Generic Attention-model Explainability for Interpreting
+Bi-Modal and Encoder-Decoder Transformers*, ICCV 2021.
+Upstream: https://github.com/hila-chefer/Transformer-MM-Explainability
+
+    MIT License
+
+    Copyright (c) 2021 Hila Chefer
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+---
+
+## reference/gradcam/ViT_explanation_generator.py
+
+Chefer et al., *Transformer Interpretability Beyond Attention Visualization*,
+CVPR 2021 — the ViT baselines, from which `generate_cam_attn` is used.
+Upstream: https://github.com/hila-chefer/Transformer-Explainability
+That file credits https://github.com/samiraabnar/attention_flow for
+`compute_rollout_attention`.
+
+    MIT License
+
+    Copyright (c) 2020 Hila Chefer
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
