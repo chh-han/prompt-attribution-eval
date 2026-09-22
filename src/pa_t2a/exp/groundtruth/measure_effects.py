@@ -11,7 +11,7 @@ three properties the paper prices:
 Cost is one forward per word plus one for the baseline.
 
     python -m pa_t2a.exp.groundtruth.measure_effects --dataset test --limit 1000 \
-        --operator post_softmax --out data/scores/eq2occl_test_1000.json
+        --operator post_softmax --out data/scores/postsoftmax_test_1000.json
 """
 
 import argparse

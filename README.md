@@ -74,7 +74,7 @@ python -m pa_t2a.exp.groundtruth.measure_removals --dataset test --sizes 5 --sam
     --min-words 0 --chunk 0 --nchunk 16 --out data/scores/size5_test_c0of16.json
 # the post-softmax mask, the reference variant of Table 3
 python -m pa_t2a.exp.groundtruth.measure_effects --dataset test --limit 1000 \
-    --operator post_softmax --out data/scores/eq2occl_test_1000.json
+    --operator post_softmax --out data/scores/postsoftmax_test_1000.json
 # Table 1: what re-encoding moves in the words that stay
 python -m pa_t2a.exp.groundtruth.embedding_displacement --dataset test --limit 1000 \
     --out data/scores/displacement_test_1000.json
@@ -86,8 +86,8 @@ python -m pa_t2a.exp.attribution.gradcam_run --dataset test --limit 1000 --out d
 python -m pa_t2a.utils.prepare.regen_picks --dataset test
 python -m pa_t2a.exp.regeneration.regen_methods_gen --seeds 5 \
     --picks datasets/regen_methods/picks.json --outdir datasets/regen_methods
-python -m pa_t2a.exp.regeneration.regen_methods_eval  --dir datasets/regen_methods --out data/scores/regen_methods_passt.json
-python -m pa_t2a.exp.regeneration.regen_methods_embed --dir datasets/regen_methods --out data/scores/regen_methods_embed.json
+python -m pa_t2a.exp.regeneration.regen_methods_eval  --dir datasets/regen_methods --out data/scores/regen_methods_test_passt.json
+python -m pa_t2a.exp.regeneration.regen_methods_embed --dir datasets/regen_methods --out data/scores/regen_methods_test_embed.json
 ```
 
 `--fp32` is not optional for the likelihood: `I(j,k)` is a difference of

@@ -45,7 +45,7 @@ def build(dataset: str):
     return {
         "phi": predictors.GroundTruth("phi"),
         "loo_post_softmax": predictors.StoredWordScores(
-            "loo_post_softmax", f"{s}/eq2occl_{dataset}_{n}.json", "eq2_occl_word"),
+            "loo_post_softmax", f"{s}/postsoftmax_{dataset}_{n}.json", "eq2_occl_word"),
         "atman_target_only": predictors.StoredTokenScores(
             "atman_target_only", f"{s}/atman_{dataset}_{n}.json", "atman_nc"),
         "atman_neighbours": predictors.StoredTokenScores(

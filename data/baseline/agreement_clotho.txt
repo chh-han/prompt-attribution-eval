@@ -1,4 +1,5 @@
-clotho: 1045 captions, 67082 pairs
+clotho: 1045 captions, scored against removals of exactly 2 words (67,082 of them)
+  AudioGenX row skipped: no masks under /nobackup/proj/flash/ml-music/personal/hancha/eval-pa-tta-pubready/audiogenX/results/clotho_fast
 
   rho(random): seed0 +0.0075 | mean over 200 draws -0.0005 (SD 0.0130, range -0.0389..+0.0323)
 
@@ -6,15 +7,14 @@ clotho: 1045 captions, 67082 pairs
   predictor                               SUM rho       A              95% CI  MEAN rho       A              95% CI     n   unit
   phi (exact LOO)                          +0.9855  100.0%  [+0.985,+0.987]   +0.9855  100.0%  [+0.985,+0.987]  1045   word
   AtMan, target word only                  +0.9750   98.9%  [+0.974,+0.976]   +0.9425   95.6%  [+0.940,+0.945]  1045  token
-  LOO, post-softmax mask                   +0.9305   94.4%  [+0.925,+0.935]   +0.9305   94.4%  [+0.925,+0.935]  1045   word
-  AtMan, target word and its neighbours    +0.7039   71.4%  [+0.683,+0.718]   +0.6428   65.2%  [+0.625,+0.663]  1045  token
-  AudioGenX                                +0.5635   57.2%  [+0.549,+0.577]   +0.4059   41.2%  [+0.392,+0.424]  1045  token
-  Chefer                                   +0.5371   54.5%  [+0.524,+0.553]   +0.4548   46.2%  [+0.438,+0.474]  1045  token
-  content                                  +0.4366   44.3%  [+0.424,+0.452]   +0.4366   44.3%  [+0.424,+0.452]  1045   word
-  ntok                                     +0.4274   43.4%  [+0.413,+0.448]   +0.4274   43.4%  [+0.413,+0.448]  1023   word
+  phi, post-softmax mask                   +0.9305   94.4%  [+0.925,+0.935]   +0.9305   94.4%  [+0.925,+0.935]  1045   word
+  AtMan                                    +0.7039   71.4%  [+0.683,+0.718]   +0.6428   65.2%  [+0.625,+0.663]  1045  token
+  Chefer et al.                            +0.5371   54.5%  [+0.524,+0.553]   +0.4548   46.2%  [+0.438,+0.474]  1045  token
+  content, one bit                         +0.4366   44.3%  [+0.424,+0.452]   +0.4366   44.3%  [+0.424,+0.452]  1045   word
+  ntok, tokens per word                    +0.4274   43.4%  [+0.413,+0.448]   +0.4274   43.4%  [+0.413,+0.448]  1023   word
   Grad-CAM-a                               +0.2308   23.5%  [+0.210,+0.251]   +0.1435   14.6%  [+0.123,+0.160]  1044  token
   Grad-CAM-e                               +0.2607   26.5%  [+0.236,+0.281]   +0.1806   18.4%  [+0.156,+0.200]  1042  token
-  random                                   -0.0005    0.0%                     -0.0005    0.0%
+  Random                                   -0.0005    0.0%                     -0.0005    0.0%
 
   Word-level predictors have no aggregation choice, so their two columns agree.
   `sum` hands every token-level predictor a word-length signal for free; `ntok`

@@ -40,7 +40,7 @@ def build(corpus, results_dir, mask_dir, with_content):
         "phi": predictors.GroundTruth("phi"),
         "ntok": predictors.TokenCount("ntok"),
         "loo_post_softmax": predictors.StoredWordScores(
-            "loo_post_softmax", f"{results_dir}/eq2occl_{ds}_{n}.json", "eq2_occl_word"),
+            "loo_post_softmax", f"{results_dir}/postsoftmax_{ds}_{n}.json", "eq2_occl_word"),
         "atman_target_only": predictors.StoredTokenScores(
             "atman_target_only", f"{results_dir}/atman_{ds}_{n}.json", "atman_nc"),
         "atman_neighbours": predictors.StoredTokenScores(

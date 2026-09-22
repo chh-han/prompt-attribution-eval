@@ -23,25 +23,28 @@ METHOD_FROM_STORED = {
 
 METRIC_FROM_STORED = {"tgt_drop": "cpd", "d": "ed", "fid": "fid", "kl": "kl"}
 
+#: The names the paper prints, so a table here can be read against a table there.
+#: `atman_neighbours` is AtMan's published form and the paper calls it "AtMan";
+#: the stored key keeps the name it was written with.
 LABEL = {
     "phi": "phi (exact LOO)",
-    "loo_post_softmax": "LOO, post-softmax mask",
+    "loo_post_softmax": "phi, post-softmax mask",
     "atman_target_only": "AtMan, target word only",
-    "atman_neighbours": "AtMan, target word and its neighbours",
+    "atman_neighbours": "AtMan",
     "audiogenx": "AudioGenX",
-    "chefer": "Chefer",
+    "chefer": "Chefer et al.",
     "gradcam_a": "Grad-CAM-a",
     "gradcam_e": "Grad-CAM-e",
-    "content": "content",
-    "ntok": "ntok",
-    "random": "random",
+    "content": "content, one bit",
+    "ntok": "ntok, tokens per word",
+    "random": "Random",
     "cpd": "CPD",
     "ed": "ED",
     "fid": "Fid",
     "kl": "KL",
 }
 
-# phi and the two operators that answer phi's question under a different removal.
+# The paper's "Reference Variants": phi's question under a different removal.
 REFERENCE_POINTS = ("phi", "loo_post_softmax", "atman_target_only")
 # predictors that read the prompt and nothing else.
 PROMPT_ONLY = ("content", "ntok", "random")

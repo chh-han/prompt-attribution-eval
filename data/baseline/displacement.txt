@@ -1,0 +1,11 @@
+Displacement of the remaining embeddings when a prompt is encoded again
+with one word removed from the string.
+
+                                            clotho          test
+  No. of captions                             1045          1000
+  Median Euclidean distance                  1.336         1.228
+  Median relative displacement               24.7%         20.7%
+
+  Surviving words whose token count changed: clotho 0, test 0.
+  Under Eq. (1) the distance is exactly zero: the embeddings of the words
+  that stay are the ones computed from the original prompt.

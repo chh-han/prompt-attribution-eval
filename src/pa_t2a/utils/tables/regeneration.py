@@ -16,7 +16,7 @@ from pa_t2a.axes.regeneration import RegenerationAxis       # noqa: E402
 
 from pa_t2a import paths
 
-SUFFIX = {"test": "", "clotho": "_clotho"}
+SUFFIX = {"test": "_test", "clotho": "_clotho"}
 
 
 def main() -> int:
