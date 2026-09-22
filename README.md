@@ -66,12 +66,12 @@ python -m pa_t2a.exp.groundtruth.removal_two --dataset test --limit 1000 --fp32 
 python -m pa_t2a.exp.groundtruth.removal_three --dataset test --limit 1000 --fp32 \
     --pairs data/scores/removal_two_test.json --chunk 0 --nchunk 8 \
     --out data/scores/removal_three_test_c0of8.json
-# four words, exhaustively, in chunks: --chunk 0..15
+# four words, exhaustively: --chunk 0..15
 python -m pa_t2a.exp.groundtruth.removal_n --dataset test --size 4 \
     --chunk 0 --nchunk 16 --out data/scores/removal_four_test_c0of16.json
-# five words, 64 removals per prompt, for C(5) only
+# five words, 64 removals per prompt, for C(5) only: --chunk 0..7
 python -m pa_t2a.exp.groundtruth.removal_n --dataset test --sizes 5 --samples 64 \
-    --min-words 0 --chunk 0 --nchunk 16 --out data/scores/removal_five_test_c0of16.json
+    --min-words 0 --chunk 0 --nchunk 8 --out data/scores/removal_five_test_c0of8.json
 # the post-softmax mask, the reference variant of Table 3
 python -m pa_t2a.exp.groundtruth.removal_effects --dataset test --limit 1000 \
     --operator post_softmax --out data/scores/postsoftmax_test_1000.json
@@ -96,22 +96,38 @@ quantities that are themselves differences of about `1e-3`.
 ## Layout
 
 ```
+scripts/          fetch.sh  tables.sh  check.sh
+
 src/pa_t2a/
-  model/ methods/ groundtruth/ axes/ adapters/   the library
+  model/ methods/ groundtruth/ axes/ adapters/     the library
   corpus.py names.py predictors.py stats.py paths.py
-  exp/            what produced data/scores/
-    groundtruth/  the removal effects, and the embedding displacement of Table 1
-    attribution/  AtMan, Chefer and Grad-CAM word scores on the same prompts
-    regeneration/ generate again under a mask, then read PaSST
+
+  exp/                          what produced data/scores/
+    groundtruth/  removal_two       phi and every pair, exhaustively
+                  removal_three     every triple
+                  removal_n         any size; four exhaustively, five sampled
+                  removal_effects   per-word effects under a chosen operator
+                  embedding_displacement          Table 1
+                  gen_corpus_sequences            the audio tokens Z
+    attribution/  atman_run  chefer_run  gradcam_run
+    regeneration/ regen_methods_gen / _eval / _embed,  audioset
+
   utils/
-    tables/       one program per table in the paper
-    prepare/      prompt-text fetch, and word selection for the regeneration axis
-  checks/         our ports against the authors' own code
-scripts/          fetch.sh, tables.sh, check.sh
-data/scores/      the per-caption removal effects and word scores
+    tables/       displacement   Table 1      properties    Table 4
+                  contamination  Table 2      regeneration  Table 5
+                  agreement      Table 3      expansion
+    prepare/      captions  regen_picks
+  checks/         baseline_equivalence         our ports vs the authors' code
+
+data/scores/      removal_{two,three,four,five}_<corpus>[_c<i>of<n>].json
+                  displacement_  postsoftmax_  atman_  chefer_  gradcam_
+                  regen_methods_<corpus>_{passt,embed}.json
 data/baseline/    the tables, frozen, with MD5SUMS
 reference/        the authors' own implementations, the oracle for checks/
 ```
+
+Only the removal effects carry a size in the name, and the larger sizes were
+measured in chunks, hence `_c<i>of<n>`.
 
 ## Not in the repository
 
