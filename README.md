@@ -1,25 +1,24 @@
 # Do Evaluations of Prompt Attribution Agree with the Model's Behavior? A Study in Text-to-Audio Generation
 
-Changheon Han, Anna-Maria Christodoulou, Kıvanç Tatar
-
-Code and data for the paper. The removal effect of a set of words is the drop in
-the likelihood AudioGen assigns to the audio tokens it generated from the
-original prompt. We compute it exhaustively for removals of up to four words on
-AudioCaps and Clotho, and evaluate four attribution methods against it.
-
 ## Setup
 
-The only prerequisite is [uv](https://docs.astral.sh/uv/); it brings its own
-Python 3.11 and every dependency.
+Python 3.11 or newer, and no GPU. About 95 MB to clone and 1.2 GB for the
+environment, mostly torch.
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh     # if you do not have it
-git clone <this repository> && cd eval-pa-t2a
-uv sync --frozen
-bash scripts/fetch.sh             # prompt text, AtMan reference; see below
+python -m venv .venv && source .venv/bin/activate
+pip install -e . --extra-index-url https://download.pytorch.org/whl/cpu
+python -m spacy download en_core_web_sm      # only for the `content` row
+bash scripts/fetch.sh                        # prompt text, AtMan reference; see below
 ```
 
-No GPU. About 95 MB to clone and 1.2 GB for the environment, mostly CPU torch.
+The extra index gets the CPU build of torch; without it pip pulls the CUDA one,
+which is several times larger and unnecessary here.
+
+With [uv](https://docs.astral.sh/uv/) instead, `uv sync --frozen --group
+spacy-model` installs the exact versions in `uv.lock`, including the CPU torch
+wheel and the spaCy model, and `uv run bash scripts/tables.sh` runs any of the
+commands below.
 
 ## Tables
 
@@ -47,43 +46,25 @@ the AtMan reference; without it they report `SKIP`, and a skip is not a pass.
 
 ## Re-computing from the model
 
-Needs a GPU, AudioGen through audiocraft, and the audio tokens `Z` under
-`$PA_T2A_AUDIOGENX/data/<corpus>/`. Two environments: one from
-`requirements-audiogenx.lock`, one with PaSST for the last two commands.
+Needs a GPU and two environments, because audiocraft pins a `transformers` that
+PaSST's torchvision breaks: one from `requirements-audiogenx.lock`, one with
+PaSST. Point the script at both.
 
 ```bash
-python -m pa_t2a.exp.groundtruth.gen_corpus_sequences --dataset clotho --n 1045 --chunk 8
-python -m pa_t2a.exp.groundtruth.removal_two   --dataset test --limit 1000 --fp32 \
-    --out data/scores/removal_two_test.json
-python -m pa_t2a.exp.groundtruth.removal_three --dataset test --limit 1000 --fp32 \
-    --pairs data/scores/removal_two_test.json --chunk 0 --nchunk 8 \
-    --out data/scores/removal_three_test_c0of8.json
-python -m pa_t2a.exp.groundtruth.removal_n --dataset test --size 4 \
-    --chunk 0 --nchunk 16 --out data/scores/removal_four_test_c0of16.json
-python -m pa_t2a.exp.groundtruth.removal_n --dataset test --sizes 5 --samples 64 \
-    --min-words 0 --chunk 0 --nchunk 8 --out data/scores/removal_five_test_c0of8.json
-python -m pa_t2a.exp.groundtruth.removal_effects --dataset test --limit 1000 \
-    --operator post_softmax --out data/scores/postsoftmax_test_1000.json
-python -m pa_t2a.exp.groundtruth.embedding_displacement --dataset test --limit 1000 \
-    --out data/scores/displacement_test_1000.json
-python -m pa_t2a.exp.attribution.atman_run   --dataset test --limit 1000 --out data/scores/atman_test_1000.json
-python -m pa_t2a.exp.attribution.chefer_run  --dataset test --limit 1000 --out data/scores/chefer_test_1000.json
-python -m pa_t2a.exp.attribution.gradcam_run --dataset test --limit 1000 --out data/scores/gradcam_test_1000.json
-python -m pa_t2a.utils.prepare.regen_picks --dataset test
-python -m pa_t2a.exp.regeneration.regen_methods_gen --seeds 5 \
-    --picks datasets/regen_methods/picks.json --outdir datasets/regen_methods
-python -m pa_t2a.exp.regeneration.regen_methods_eval  --dir datasets/regen_methods --out data/scores/regen_methods_test_passt.json
-python -m pa_t2a.exp.regeneration.regen_methods_embed --dir datasets/regen_methods --out data/scores/regen_methods_test_embed.json
+PY_AUDIOGEN=/path/to/audiocraft-env/bin/python \
+PY_PASST=/path/to/passt-env/bin/python \
+PA_T2A_AUDIOGENX=/path/to/audiogenX \
+bash scripts/measure.sh test        # or clotho
 ```
 
-`--chunk i --nchunk n` splits a run; the tables merge the pieces. `--fp32` is not
-optional: `I(j,k)` is a difference of quantities that are themselves differences
-of about `1e-3`.
+That rewrites every file in `data/scores/` for one corpus, in the order they
+depend on each other. It takes days on one GPU; the chunk loops inside are
+independent, so split them across machines if you have them.
 
 ## Layout
 
 ```
-scripts/       fetch.sh  tables.sh  check.sh
+scripts/       fetch.sh  tables.sh  check.sh  measure.sh
 
 src/pa_t2a/
   model/ methods/ groundtruth/ axes/ adapters/    the library
@@ -124,18 +105,18 @@ cover:
 
 [2] H. Kang, G. Han, Y. Jeong, H. Park, "AudioGenX: Explainability on text-to-audio generative models," AAAI 2025.
 
-[8] K. Koutini, J. Schlüter, H. Eghbal-zadeh, G. Widmer, "Efficient training of audio transformers with patchout," Interspeech 2022.
+[3] K. Koutini, J. Schlüter, H. Eghbal-zadeh, G. Widmer, "Efficient training of audio transformers with patchout," Interspeech 2022.
 
-[9] C. D. Kim, B. Kim, H. Lee, G. Kim, "AudioCaps: Generating captions for audios in the wild," NAACL 2019.
+[4] C. D. Kim, B. Kim, H. Lee, G. Kim, "AudioCaps: Generating captions for audios in the wild," NAACL 2019.
 
-[10] K. Drossos, S. Lipping, T. Virtanen, "Clotho: An audio captioning dataset," ICASSP 2020.
+[5] K. Drossos, S. Lipping, T. Virtanen, "Clotho: An audio captioning dataset," ICASSP 2020.
 
-[13] C. Raffel et al., "Exploring the limits of transfer learning with a unified text-to-text transformer," JMLR 2020.
+[6] C. Raffel et al., "Exploring the limits of transfer learning with a unified text-to-text transformer," JMLR 2020.
 
-[14] A. Défossez, J. Copet, G. Synnaeve, Y. Adi, "High fidelity neural audio compression," TMLR 2023.
+[7] A. Défossez, J. Copet, G. Synnaeve, Y. Adi, "High fidelity neural audio compression," TMLR 2023.
 
-[15] B. Deiseroth et al., "AtMan: Understanding transformer predictions through memory efficient attention manipulation," NeurIPS 2023.
+[8] B. Deiseroth et al., "AtMan: Understanding transformer predictions through memory efficient attention manipulation," NeurIPS 2023.
 
-[16] H. Chefer, S. Gur, L. Wolf, "Generic attention-model explainability for interpreting bi-modal and encoder-decoder transformers," ICCV 2021.
+[9] H. Chefer, S. Gur, L. Wolf, "Generic attention-model explainability for interpreting bi-modal and encoder-decoder transformers," ICCV 2021.
 
-[17] R. R. Selvaraju et al., "Grad-CAM: Visual explanations from deep networks via gradient-based localization," ICCV 2017.
+[10] R. R. Selvaraju et al., "Grad-CAM: Visual explanations from deep networks via gradient-based localization," ICCV 2017.

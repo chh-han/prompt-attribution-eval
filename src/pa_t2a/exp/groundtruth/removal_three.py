@@ -30,7 +30,7 @@ This script closes both by enumerating EVERY triple:
 
 REUSED, NOT RECOMPUTED
 ----------------------
-D(j) and D(j,k) come from `data/scores/removal_two_*_fp32.json` -- the same fp32
+D(j) and D(j,k) come from `data/scores/removal_two_*.json` -- the same fp32
 run. f(full) and every D(j) are recomputed anyway and checked against the stored
 values; the max deviation is printed and a deviation above --tol is a hard
 failure, because a silent mismatch would corrupt I3 while leaving it plausible.

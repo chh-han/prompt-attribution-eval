@@ -7,33 +7,42 @@ requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Changheon Han", email = "gkspearow@gmail.com" }]
-dependencies = []
 
-# `analysis` is the only environment this file describes, and it is all the
-# tables need: `uv sync`, then `bash scripts/tables.sh`, on a CPU.
+# These are what the tables need, and they install with plain pip. torch is here
+# for its tensor operations only -- nothing in this environment touches a GPU.
 #
-# Re-computing the scores from the model needs two more, which are not described
-# here because their stacks conflict with this one and with each other:
-# audiocraft pins one transformers, and PaSST pulls timm/torchvision which
-# breaks it. Build them separately -- one from requirements-audiogenx.lock, one
-# with PaSST.
-[dependency-groups]
-analysis = [
+# The spaCy model is not a PyPI package, so `content` needs one more step:
+#     python -m spacy download en_core_web_sm
+# Every other row works without it.
+dependencies = [
     "numpy",
     "scipy",
     "pandas",
     "torch",
     "spacy",
-    "en-core-web-sm",
 ]
+
+[project.optional-dependencies]
 dev = ["pytest"]
 
-[tool.uv]
-default-groups = ["analysis"]
+# Re-computing the scores from the model needs two further environments, which
+# are not described here because their stacks conflict with this one and with
+# each other: audiocraft pins one transformers, and PaSST pulls timm/torchvision
+# which breaks it. Build them separately -- one from
+# requirements-audiogenx.lock, one with PaSST.
 
+# uv can pin more than pip: the CPU torch wheel instead of the CUDA one, and the
+# spaCy model by URL. `uv sync --frozen` therefore reproduces the environment
+# exactly, where pip reproduces it only up to the resolver.
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
 en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+[tool.uv]
+default-groups = []
+
+[dependency-groups]
+spacy-model = ["en-core-web-sm"]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"

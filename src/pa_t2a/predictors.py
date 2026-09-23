@@ -124,6 +124,10 @@ class ExplainerMask(Predictor):
         return np.array([agg(mask[keep][:, c].mean(0)) for c in cols])
 
 
+class SpacyModelMissing(RuntimeError):
+    """Raised instead of spaCy's own error, which does not say what to run."""
+
+
 class ContentWord(Predictor):
     """One bit per word: is it a content word. Reads the prompt and nothing else."""
 
@@ -132,7 +136,14 @@ class ContentWord(Predictor):
     def __init__(self, name: str):
         super().__init__(name)
         import spacy
-        self._nlp = spacy.load("en_core_web_sm")
+        try:
+            self._nlp = spacy.load("en_core_web_sm")
+        except OSError as e:                                   # not a PyPI package
+            raise SpacyModelMissing(
+                "`content` needs spaCy's English model, which pip does not "
+                "install:\n    python -m spacy download en_core_web_sm\n"
+                "Every other row works without it; drop --pos to skip this one."
+            ) from e
 
     def word_scores(self, corpus, index, convention):
         import re

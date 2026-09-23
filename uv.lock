@@ -781,10 +781,7 @@ wheels = [
 name = "pa-t2a"
 version = "0.1.0"
 source = { editable = "." }
-
-[package.dev-dependencies]
-analysis = [
-    { name = "en-core-web-sm" },
+dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pandas" },
@@ -794,22 +791,30 @@ analysis = [
     { name = "torch", version = "2.13.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
     { name = "torch", version = "2.13.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
 ]
+
+[package.optional-dependencies]
 dev = [
     { name = "pytest" },
 ]
 
-[package.metadata]
+[package.dev-dependencies]
+spacy-model = [
+    { name = "en-core-web-sm" },
+]
 
-[package.metadata.requires-dev]
-analysis = [
-    { name = "en-core-web-sm", url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" },
+[package.metadata]
+requires-dist = [
     { name = "numpy" },
     { name = "pandas" },
+    { name = "pytest", marker = "extra == 'dev'" },
     { name = "scipy" },
     { name = "spacy" },
     { name = "torch", index = "https://download.pytorch.org/whl/cpu" },
 ]
-dev = [{ name = "pytest" }]
+provides-extras = ["dev"]
+
+[package.metadata.requires-dev]
+spacy-model = [{ name = "en-core-web-sm", url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }]
 
 [[package]]
 name = "packaging"

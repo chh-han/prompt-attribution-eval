@@ -4,4 +4,4 @@
 set -e
 cd "$(dirname "$0")/.."
 
-uv run python -m pa_t2a.checks.baseline_equivalence
+python -m pa_t2a.checks.baseline_equivalence

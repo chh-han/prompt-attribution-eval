@@ -90,6 +90,7 @@ def main() -> int:
                      if args.size == 2 or _has(effects, i, args.size))
     if args.pos:
         corpus.caption(corpus.indices[0])   # fail now, not after the bootstrap
+        predictors.ContentWord("content")  # same, for the spaCy model
     preds = build(corpus, results, masks, args.pos)
 
     print(f"{corpus.name}: {len(corpus.indices)} captions"
@@ -140,6 +141,6 @@ if __name__ == "__main__":
     # quietly lacks the `content` row.
     try:
         raise SystemExit(main())
-    except CaptionsNotFetched as e:
+    except (CaptionsNotFetched, predictors.SpacyModelMissing) as e:
         print(f"\n{e}", file=sys.stderr)
         raise SystemExit(2)

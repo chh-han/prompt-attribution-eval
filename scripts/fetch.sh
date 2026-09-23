@@ -4,5 +4,5 @@
 set -e
 cd "$(dirname "$0")/.."
 
-uv run python -m pa_t2a.utils.prepare.captions
+python -m pa_t2a.utils.prepare.captions
 bash reference/fetch_atman.sh
