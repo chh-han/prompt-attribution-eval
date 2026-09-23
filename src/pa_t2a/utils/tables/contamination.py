@@ -43,10 +43,11 @@ def main() -> int:
 
     p = score_paths(args.dataset, paths.SCORES)
     c = Contamination.from_effects(RemovalEffects.load(p["two"], p["three"]))
-    # `curve_*` is deliberately not merged. It is the same criterion measured on
-    # a caption set held fixed across sizes, so pooling it in would count those
-    # captions twice. The loop used to read it and then throw it away, which
-    # cost the I/O and looked like an oversight; it is now simply not read.
+    # Only the per-size enumerations are merged. The same criterion was also
+    # measured on a caption set held FIXED across sizes -- the range curve, which
+    # reaches size 8 -- and that is deliberately kept out: pooling it in would
+    # count those captions twice. It is a separate measurement, not redistributed
+    # here, and no table in this repository reads it.
     for key in ("four", "five"):
         extra = Contamination.from_files(p[key])
         if extra.sizes:

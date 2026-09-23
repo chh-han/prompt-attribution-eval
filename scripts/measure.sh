@@ -13,6 +13,10 @@ set -e
 cd "$(dirname "$0")/.."
 DS=${1:-test}
 N=$([ "$DS" = clotho ] && echo 1045 || echo 1000)
+# Eligible captions for the regeneration axis, as preregistered: the picker
+# defaults are the smoke-scale run (150 captions after skipping 100) and would
+# quietly build the axis from a different sample than the one published.
+NPICK=$([ "$DS" = clotho ] && echo 638 || echo 640)
 A=${PY_AUDIOGEN:-python}          # AudioGen through audiocraft
 P=${PY_PASST:-python}             # PaSST, the audio classifier
 
@@ -42,7 +46,7 @@ $A -m pa_t2a.exp.attribution.atman_run   --dataset "$DS" --limit "$N" --out "dat
 $A -m pa_t2a.exp.attribution.chefer_run  --dataset "$DS" --limit "$N" --out "data/scores/chefer_${DS}_$N.json"
 $A -m pa_t2a.exp.attribution.gradcam_run --dataset "$DS" --limit "$N" --out "data/scores/gradcam_${DS}_$N.json"
 
-$A -m pa_t2a.utils.prepare.regen_picks --dataset "$DS" \
+$A -m pa_t2a.utils.prepare.regen_picks --dataset "$DS" --n "$NPICK" --skip 0 \
     --out "datasets/regen_methods_$DS/picks.json"
 $A -m pa_t2a.exp.regeneration.regen_methods_gen --seeds 5 \
     --picks "datasets/regen_methods_$DS/picks.json" --outdir "datasets/regen_methods_$DS"

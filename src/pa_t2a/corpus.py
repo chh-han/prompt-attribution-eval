@@ -27,23 +27,21 @@ CORPORA = {"test": ("removal_two_test.json", 1000),
 MIN_WORDS = 3
 
 #: Which stored file holds which enumerated size, as globs because the larger
-#: sizes were measured in chunks. This lives beside CORPORA because it is the
-#: same knowledge: three table scripts used to spell the patterns out, and one
-#: of them kept its own copy of the pair filenames, which would have gone on
-#: reading a stale file if CORPORA ever changed.
+#: sizes were measured in chunks -- one file per chunk is what `scripts/measure.sh`
+#: writes, and the chunks are independent so they can be run on separate machines.
+#: This lives beside CORPORA because it is the same knowledge: three table scripts
+#: used to spell the patterns out, and one of them kept its own copy of the pair
+#: filenames, which would have gone on reading a stale file if CORPORA ever changed.
+#:
+#: The fixed-caption-set curve (`curve_*`, sizes up to 8) is NOT here. It is a
+#: second contamination measurement that no shipped table reads, and it is not
+#: redistributed; an entry for it pointed every caller at a glob that matched
+#: nothing. See `pa_t2a.utils.tables.contamination` for why it is not merged.
 _SCORE_FILES = {
     "two": None,                                        # from CORPORA
     "three": "removal_three_{ds}_c*.json",
     "four": "removal_four_{ds}_c*.json",
     "five": "removal_five_{ds}_c*.json",
-    # `curve` is measured on a caption set held FIXED across sizes, so its rates
-    # compare like with like where the per-size table's sample shrinks (995 down
-    # to 810 as the shorter captions stop admitting a subset). It reaches size 8.
-    # It is NOT merged into that table -- pooling it would count those captions
-    # twice -- and no shipped table presents it on its own, so the files are
-    # here as evidence without a reader. Kept, not dropped: they are the better
-    # instrument for the claim that the rate rises smoothly.
-    "curve": "curve_{ds}_c*.json",
 }
 
 

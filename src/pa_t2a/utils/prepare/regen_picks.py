@@ -8,18 +8,19 @@ Emits, per caption, each method's (top, bottom) pick and the DISTINCT set of
 columns to generate -- methods agree on the top word 43% of the time, and a
 shared pool avoids generating the same ablation twice.
 
-    env/venv-tag/bin/python pa_t2a.utils.prepare.regen_picks --n 150 --skip 100
+    python -m pa_t2a.utils.prepare.regen_picks --dataset test --out picks.json
 """
 import argparse, json, os, re
 import numpy as np, torch
 
 from pa_t2a import paths
+from pa_t2a.corpus import CORPORA, Corpus
 FUNC = {"DET","ADP","CCONJ","SCONJ","AUX","PRON","PART","PUNCT"}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dataset", default="test")
+    ap.add_argument("--dataset", default="test", choices=sorted(CORPORA))
     ap.add_argument("--n", type=int, default=150)
     ap.add_argument("--skip", type=int, default=100)
     ap.add_argument("--out", default="datasets/regen_methods/picks.json")
@@ -29,8 +30,10 @@ def main() -> int:
     nlp = spacy.load("en_core_web_sm")
     tok = AutoTokenizer.from_pretrained("google-t5/t5-base")
     DS = args.dataset
-    N = {"test": 1000, "clotho": 1045}[DS]
-    P = {r["index"]: r for r in json.load(open(f'{paths.SCORES}/removal_two_{DS}_{N}_fp32.json'))}
+    N = CORPORA[DS][1]
+    corpus = Corpus.load(DS)          # for the caption text, which the scores omit
+    P = {r["index"]: r for r in
+         json.load(open(os.path.join(paths.SCORES, CORPORA[DS][0])))}
     C = {r["index"]: r for r in json.load(open(f'{paths.SCORES}/chefer_{DS}_{N}.json'))}
     # AtMan (original defaults) and Grad-CAM-a join the regeneration axis: under
     # the "results depend on the evaluation" framing, an operator that shares ours
@@ -41,7 +44,7 @@ def main() -> int:
     picks = []
     for ci in sorted(P):
         if ci not in C or ci not in A or ci not in G: continue
-        r = P[ci]; cap = r["caption"]; d1 = np.asarray(r["d1"], float)
+        r = P[ci]; cap = corpus.caption(ci); d1 = np.asarray(r["d1"], float)
         spans = [(m.start(), m.end()) for m in re.finditer(r"\S+", cap)]
         enc = tok(cap, return_offsets_mapping=True); offs = enc["offset_mapping"]
         if len(offs) != C[ci]["J"] or len(d1) != len(spans): continue
