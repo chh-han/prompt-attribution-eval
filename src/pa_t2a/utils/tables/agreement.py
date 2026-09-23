@@ -96,7 +96,10 @@ def main() -> int:
           f"{' (eligible set)' if args.picks else ''}, scored against removals of "
           f"exactly {args.size} words ({n_removals:,} of them)")
     if "audiogenx" not in preds:
-        print(f"  AudioGenX row skipped: no masks under {masks}")
+        # relative to the repository, so the frozen baseline does not
+        # record whoever ran it last
+        where = os.path.relpath(masks, paths.ROOT)
+        print(f"  AudioGenX row skipped: no masks under {where}")
 
     draws = {c: axis.random_anchor(c, args.draws, args.size) for c in ("sum", "mean")}
     anchor = {c: float(v.mean()) for c, v in draws.items()}

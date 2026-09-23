@@ -1,5 +1,5 @@
 clotho: 1045 captions, scored against removals of exactly 2 words (67,082 of them)
-  AudioGenX row skipped: no masks under /nobackup/proj/flash/ml-music/personal/hancha/eval-pa-tta-pubready/audiogenX/results/clotho_fast
+  AudioGenX row skipped: no masks under audiogenX/results/clotho_fast
 
   rho(random): seed0 +0.0075 | mean over 200 draws -0.0005 (SD 0.0130, range -0.0389..+0.0323)
 

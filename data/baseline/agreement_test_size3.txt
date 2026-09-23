@@ -1,5 +1,5 @@
 test: 995 captions, scored against removals of exactly 3 words (279,425 of them)
-  AudioGenX row skipped: no masks under /nobackup/proj/flash/ml-music/personal/hancha/eval-pa-tta-pubready/audiogenX/results/test_fast
+  AudioGenX row skipped: no masks under audiogenX/results/test_fast
 
   rho(random): seed0 +0.0004 | mean over 200 draws +0.0008 (SD 0.0118, range -0.0330..+0.0312)
 

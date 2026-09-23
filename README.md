@@ -7,13 +7,25 @@ the likelihood AudioGen assigns to the audio tokens it generated from the
 original prompt. We compute it exhaustively for removals of up to four words on
 AudioCaps and Clotho, and evaluate four attribution methods against it.
 
-## Tables
+## Setup
 
-CPU only — rebuilt from `data/scores/`, no model and no classifier.
+The only prerequisite is [uv](https://docs.astral.sh/uv/); it brings its own
+Python 3.11 and every dependency.
 
 ```bash
-uv sync
+curl -LsSf https://astral.sh/uv/install.sh | sh     # if you do not have it
+git clone <this repository> && cd eval-pa-t2a
+uv sync --frozen
 bash scripts/fetch.sh             # prompt text, AtMan reference; see below
+```
+
+No GPU. About 95 MB to clone and 1.2 GB for the environment, mostly CPU torch.
+
+## Tables
+
+Rebuilt from `data/scores/` — no model and no classifier.
+
+```bash
 bash scripts/tables.sh            # AudioCaps
 bash scripts/tables.sh clotho
 ```
