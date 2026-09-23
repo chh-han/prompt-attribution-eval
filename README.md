@@ -1,5 +1,7 @@
 # Do Evaluations of Prompt Attribution Agree with the Model's Behavior? A Study in Text-to-Audio Generation
 
+![Prompt attribution estimates each word's contribution to the model's prediction. Those scores are evaluated in two ways: (A) the drop in likelihood of the model's initial prediction, (B) the change in classifier probability on decoded audio.](figure.png)
+
 ## Setup
 
 Python 3.11 or newer,
