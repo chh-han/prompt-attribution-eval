@@ -1,35 +1,26 @@
 # Do Evaluations of Prompt Attribution Agree with the Model's Behavior? A Study in Text-to-Audio Generation
 
-Changheon Han, Anna-Maria Christodoulou, Kıvanç Tatar
-
-Code and data for the paper. The removal effect of a set of words is the drop in
-the likelihood AudioGen assigns to the audio tokens it generated from the
-original prompt. We compute it exhaustively for removals of up to four words on
-AudioCaps and Clotho, and evaluate four attribution methods against it on two
-axes.
-
-![Prompt attribution estimates each word's contribution to the model's prediction. Those scores are evaluated in two ways: (A) the drop in likelihood of the model's initial prediction, (B) the change in classifier probability on decoded audio.](figure.png)
-
 ## Setup
 
-Python 3.11 or newer.
+Python 3.11 or newer,
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e . --extra-index-url https://download.pytorch.org/whl/cpu
-python -m spacy download en_core_web_sm
-bash scripts/fetch.sh
+python -m spacy download en_core_web_sm      # only for the `content` row
+bash scripts/fetch.sh                        # prompt text, AtMan reference; see below
 ```
 
 ## Tables
+
+Rebuilt from `data/scores/` — no model and no classifier.
 
 ```bash
 bash scripts/tables.sh            # AudioCaps
 bash scripts/tables.sh clotho
 ```
 
-CPU only, rebuilt from `data/scores/`. `data/baseline/` is the same output,
-frozen: `md5sum -c data/baseline/MD5SUMS`.
+`data/baseline/` is the same output, frozen: `md5sum -c data/baseline/MD5SUMS`.
 
 AudioGenX's row of Table 3 needs that method's learned masks, which we do not
 redistribute; without `--masks DIR` it is skipped rather than computed on fewer
@@ -38,7 +29,7 @@ prompts.
 ## Checking the ports
 
 ```bash
-bash scripts/check.sh             # 15 checks
+bash scripts/check.sh     
 ```
 
 A method appears under its published name only if this passes. Four checks read
@@ -60,6 +51,7 @@ bash scripts/measure.sh test        # or clotho
 That rewrites every file in `data/scores/` for one corpus, in the order they
 depend on each other. It takes days on one GPU; the chunk loops inside are
 independent, so split them across machines if you have them.
+
 
 ## References
 
