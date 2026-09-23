@@ -9,11 +9,14 @@ license-files = ["LICENSE"]
 authors = [{ name = "Changheon Han", email = "gkspearow@gmail.com" }]
 dependencies = []
 
-# Three environments, because the stacks genuinely conflict: audiocraft pins one
-# transformers, PaSST pulls timm/torchvision which breaks it, and the spaCy
-# checkpoint needs transformers 4.x. Only `analysis` is needed to rebuild every
-# table in the paper, and it runs on a CPU. The two GPU environments are built by
-# bash/build_audiogenx_env_arm.sh and bash/build_passt_env_arm.sh.
+# `analysis` is the only environment this file describes, and it is all the
+# tables need: `uv sync`, then `bash scripts/tables.sh`, on a CPU.
+#
+# Re-computing the scores from the model needs two more, which are not described
+# here because their stacks conflict with this one and with each other:
+# audiocraft pins one transformers, and PaSST pulls timm/torchvision which
+# breaks it. Build them separately -- one from requirements-audiogenx.lock, one
+# with PaSST.
 [dependency-groups]
 analysis = [
     "numpy",
