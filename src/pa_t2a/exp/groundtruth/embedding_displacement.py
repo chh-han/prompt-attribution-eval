@@ -117,7 +117,7 @@ def main() -> int:
                 norm.extend(a.norm(dim=-1).tolist())
             record["per_removal"].append({
                 "word": j, "n_survivors": len(survivors), "n_retokenised": retok,
-                "dist": dist, "norm": norm})
+                "dist": dist, "nrm": norm})
         if record["per_removal"]:
             rows.append(record)
         if ci % 100 == 0:
@@ -125,8 +125,8 @@ def main() -> int:
 
     dist = np.concatenate([np.asarray(r["dist"]) for row in rows
                            for r in row["per_removal"] if r["dist"]])
-    norm = np.concatenate([np.asarray(r["norm"]) for row in rows
-                           for r in row["per_removal"] if r["norm"]])
+    norm = np.concatenate([np.asarray(r["nrm"]) for row in rows
+                           for r in row["per_removal"] if r["nrm"]])
     retok = sum(r["n_retokenised"] for row in rows for r in row["per_removal"])
     surv = sum(r["n_survivors"] for row in rows for r in row["per_removal"])
 

@@ -65,7 +65,7 @@ def main() -> int:
         blob = torch.load(f, map_location="cpu", weights_only=False)
         P = {k: probs(v) for k, v in blob.items() if k != "meta"}
         q0 = P["orig"].mean(0)
-        rec = {"index": p["index"], "caption": p["caption"], "methods": {}}
+        rec = {"index": p["index"], "methods": {}}
         def drop(word, col):
             idx = match_classes(word, labels)
             if not idx or f"col{col}" not in P: return None

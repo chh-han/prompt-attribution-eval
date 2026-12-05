@@ -80,7 +80,7 @@ def main() -> int:
         e0, q0 = E["orig"].mean(0), P["orig"].mean(0)
         y = int(q0.argmax())
         n = E["orig"].shape[0]
-        rec = {"index": p["index"], "caption": p["caption"],
+        rec = {"index": p["index"],
                "floor_d": float(np.mean([cosd(np.delete(E["orig"], i, 0).mean(0), E["orig"][i])
                                          for i in range(n)])),
                "floor_kl": float(np.mean([kl(P["orig"][i], np.delete(P["orig"], i, 0).mean(0))

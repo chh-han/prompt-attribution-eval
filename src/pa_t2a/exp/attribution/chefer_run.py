@@ -91,7 +91,7 @@ def main() -> int:
         T = R.shape[0]
         keep = torch.ones(T, dtype=torch.bool); keep[:HEAD_SPECIAL] = False
         keep[T - TAIL_SPECIAL:] = False
-        rows.append({"index": ci, "caption": caps[ci], "J": J, "f_full": base,
+        rows.append({"index": ci, "J": J, "f_full": base,
                      "chefer": R[keep].mean(0).cpu().tolist()})
         del got, R
         torch.cuda.empty_cache()

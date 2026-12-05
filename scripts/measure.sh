@@ -42,9 +42,11 @@ export PA_T2A_SCORES=$ROOT/$OUT
 AGX=${PA_T2A_AUDIOGENX:-$ROOT/audiogenX}
 export PA_T2A_AUDIOGENX=$AGX
 export PYTHONPATH="$AGX:$ROOT/src:${PYTHONPATH:-}"     # AudioGenX's audiocraft, then this package
-A=${PY_AUDIOGEN:-python}          # AudioGen through audiocraft
-P=${PY_PASST:-python}             # PaSST, the audio classifier
-T=${PY_TABLES:-python}            # the CPU analysis environment
+# absolute, because the explainer runs from inside the AudioGenX tree
+abs () { case $1 in /*) echo "$1" ;; */*) echo "$ROOT/$1" ;; *) echo "$1" ;; esac; }
+A=$(abs "${PY_AUDIOGEN:-python}")  # AudioGen through audiocraft
+P=$(abs "${PY_PASST:-python}")     # PaSST, the audio classifier
+T=$(abs "${PY_TABLES:-python}")    # the CPU analysis environment
 case "$OUT" in
     data/scores) MASKS=data/masks/$DS.npz; TOKENS=data/tokens ;;
     *)           MASKS=$OUT/masks/$DS.npz; TOKENS=$OUT/tokens ;;
@@ -98,7 +100,7 @@ $A -m pa_t2a.exp.attribution.chefer_run  --dataset "$DS" "${LIM[@]}" --out "$OUT
 $A -m pa_t2a.exp.attribution.gradcam_run --dataset "$DS" "${LIM[@]}" --out "$OUT/gradcam_${DS}_$N.json"
 
 # --- AudioGenX: its explainer trains one mask per caption against conds.pt
-$A -m pa_t2a.exp.attribution.build_conds --dataset "$DS"
+$A -m pa_t2a.exp.attribution.build_conds --dataset "$DS" "${LIM[@]}"
 CH=$(( (RUN_N + CX - 1) / CX ))
 for c in $(seq 0 $((CX - 1))); do
   (cd "$AGX" && $A explain_fast.py --dataset "$DS" --start $((c * CH)) --end $(((c + 1) * CH)))

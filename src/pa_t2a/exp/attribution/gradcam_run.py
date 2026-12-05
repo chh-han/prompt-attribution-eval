@@ -74,7 +74,7 @@ def main() -> int:
     for ci in range(min(args.limit, len(caps))):
         inst = ad.prepare(caps[ci], sequence=seqs[ci]); J = int(inst.n_text)
         A, dA, E, dE, base, _ = run(inst)
-        rows.append({"index": ci, "caption": caps[ci], "J": J, "f_full": base,
+        rows.append({"index": ci, "J": J, "f_full": base,
                      "gradcam_a": GC.cam_from_attention(A, dA).cpu().tolist(),
                      "gradcam_e": GC.cam_from_embedding(E, dE).cpu().tolist()})
         del A, dA, E, dE

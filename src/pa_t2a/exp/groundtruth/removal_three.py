@@ -163,7 +163,7 @@ def main() -> int:
                   + d1[j] + d1[k] + d1[l])
             triples.append([j, k, l, d3, i3])
 
-        rows.append({"index": ci, "caption": cap, "L": L, "f_full": f0,
+        rows.append({"index": ci, "L": L, "f_full": f0,
                      "d_all": d_all, "d_empty": d_empty, "d1": d1,
                      "triples": triples})
         if len(rows) < 3 or len(rows) % 10 == 0:

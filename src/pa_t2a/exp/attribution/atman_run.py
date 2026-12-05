@@ -57,7 +57,7 @@ def main() -> int:
         emb = inst.cond_tensors["description"][0][0]
         atman.set_factors(None)
         base = obj(inst)
-        rec = {"index": ci, "caption": caps[ci], "J": J, "f_full": base}
+        rec = {"index": ci, "J": J, "f_full": base}
         for arm, conc in (("atman", True), ("atman_nc", False)):
             sc = []
             for j in range(J):

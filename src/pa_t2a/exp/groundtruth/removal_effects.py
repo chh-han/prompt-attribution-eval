@@ -92,8 +92,9 @@ def main() -> int:
         baseline = f(instance)
         scores = [f.removal_effect(instance, operator, c, baseline) if c else 0.0
                   for c in cols]
-        rows.append({"index": ci, "caption": caption, "L": len(cols),
-                     "f_full": baseline, "effect": scores})
+        # post-softmax effects are stored under the key the agreement axis reads
+        key = "eq2_occl_word" if args.operator == "post_softmax" else "effect"
+        rows.append({"index": ci, "J": int(instance.n_text), "f_full": baseline, key: scores})
         if ci < 3 or ci % 50 == 0:
             print(f"  [{ci}] L={len(cols)} {time.time() - t0:.0f}s", flush=True)
         if args.out and len(rows) % 20 == 0:
