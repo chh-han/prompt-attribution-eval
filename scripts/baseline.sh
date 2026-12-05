@@ -29,6 +29,10 @@ run operators_clotho.txt       $M.operators --dataset clotho --pos
 R=PA_T2A_SCORES=data/redraw
 run redraw_contamination_test.txt $R $M.contamination --dataset test
 run redraw_agreement_test.txt     $R $M.agreement --dataset test --pos --size 2 --masks data/redraw/masks/test.npz
+run redraw_agreement_test_size3.txt $R $M.agreement --dataset test --pos --size 3 --masks data/redraw/masks/test.npz
+run redraw_agreement_test_size4.txt $R $M.agreement --dataset test --pos --size 4 --masks data/redraw/masks/test.npz
+run redraw_regen_test.txt         $R $M.regeneration --dataset test
+run redraw_expansion_test.txt     $R $M.expansion --dataset test
 run redraw_factual_test.txt       $R $M.factual --dataset test
 run redraw_operators_test.txt     $R $M.operators --dataset test --pos
 

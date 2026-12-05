@@ -11,11 +11,15 @@ DS=${1:-test}
 
 if [ "$DS" = redraw ]; then
     export PA_T2A_SCORES=data/redraw
-    python -m pa_t2a.utils.tables.contamination --dataset test               # Table 2, second draw
-    python -m pa_t2a.utils.tables.agreement     --dataset test --pos --size 2 \
-        --masks data/redraw/masks/test.npz                                   # Table 3, second draw
-    python -m pa_t2a.utils.tables.factual       --dataset test               # Table 5 and the ladder
-    python -m pa_t2a.utils.tables.operators     --dataset test --pos         # three removal operators
+    M=data/redraw/masks/test.npz
+    python -m pa_t2a.utils.tables.contamination --dataset test                       # Table 2
+    for size in 2 3 4; do
+        python -m pa_t2a.utils.tables.agreement --dataset test --pos --size $size --masks $M  # Table 3
+    done
+    python -m pa_t2a.utils.tables.factual       --dataset test                       # Table 5 and the ladder
+    python -m pa_t2a.utils.tables.operators     --dataset test --pos                 # three removal operators
+    python -m pa_t2a.utils.tables.regeneration  --dataset test                       # supplementary
+    python -m pa_t2a.utils.tables.expansion     --dataset test
     exit 0
 fi
 

@@ -41,6 +41,7 @@ mkdir -p "$OUT" "$WORK"
 export PA_T2A_SCORES=$ROOT/$OUT
 AGX=${PA_T2A_AUDIOGENX:-$ROOT/audiogenX}
 export PA_T2A_AUDIOGENX=$AGX
+export PYTHONPATH="$AGX:$ROOT/src:${PYTHONPATH:-}"     # AudioGenX's audiocraft, then this package
 A=${PY_AUDIOGEN:-python}          # AudioGen through audiocraft
 P=${PY_PASST:-python}             # PaSST, the audio classifier
 T=${PY_TABLES:-python}            # the CPU analysis environment
@@ -100,8 +101,7 @@ $A -m pa_t2a.exp.attribution.gradcam_run --dataset "$DS" "${LIM[@]}" --out "$OUT
 $A -m pa_t2a.exp.attribution.build_conds --dataset "$DS"
 CH=$(( (RUN_N + CX - 1) / CX ))
 for c in $(seq 0 $((CX - 1))); do
-  (cd "$AGX" && PYTHONPATH="$AGX:${PYTHONPATH:-}" \
-     $A explain_fast.py --dataset "$DS" --start $((c * CH)) --end $(((c + 1) * CH)))
+  (cd "$AGX" && $A explain_fast.py --dataset "$DS" --start $((c * CH)) --end $(((c + 1) * CH)))
 done
 $A -m pa_t2a.utils.prepare.masks --src "$AGX/results/${DS}_fast" --n "$RUN_N" --out "$MASKS"
 

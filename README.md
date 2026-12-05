@@ -115,9 +115,12 @@ The regenerated audio of Table 5 is in `data/tokens/` and `data/redraw/tokens/`,
 its PaSST and CLAP readout can be redone from a clone without generating anything:
 
 ```bash
-python -m pa_t2a.exp.regeneration.factual_eval --dataset clotho --packed data/tokens \
-    --dir out/factual_clotho --chunk 0 --nchunk 1
+PYTHONPATH=audiogenX env/audiogen/bin/python -m pa_t2a.exp.regeneration.factual_eval \
+    --dataset clotho --packed data/tokens --dir out/factual_clotho
 ```
+
+which needs the audiocraft environment and the AudioGenX tree (see "Re-computing
+from the model") to decode the sequences, but no generation.
 
 ## Checking the ports
 
