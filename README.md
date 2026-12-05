@@ -82,9 +82,10 @@ methods as PaSST does.
 | directory | what | targets it was measured on |
 |---|---|---|
 | `data/scores/` | every score behind the paper's tables, both corpora, plus Clotho's Table 5 and operator scores | the paper's |
-| `data/redraw/` | a complete second AudioCaps measurement: scores, Table 5, operators, masks | `data/redraw/targets/test_sequences.pt` |
+| `data/redraw/` | a complete second AudioCaps measurement: scores, Table 5 and its sequences, operators, masks | `data/redraw/targets/test_sequences.pt` |
 | `data/targets/` | Clotho's target sequences | the paper's, bit for bit |
 | `data/masks/` | AudioGenX masks for Clotho, re-trained (see above) | the paper's |
+| `data/tokens/` | every sequence Clotho's Table 5 regenerated, in parts below GitHub's file limit; AudioCaps' are in `data/redraw/tokens/` | the paper's |
 
 Every score is the likelihood of a fixed target sequence Z that AudioGen generated
 from the caption. Clotho's targets were generated with a seed per chunk and
@@ -98,6 +99,25 @@ ranking of all eleven predictors in Table 3, the contamination profile in Table 
 explained (per-caption φ rankings agree at a median Spearman of 0.69 between the
 draws). The AudioCaps rows of Table 5 and of the operator analysis exist only for
 the second draw.
+
+### What a clone does not contain
+
+Everything the tables are built from is in the repository; nothing is linked from
+outside it. Three things are fetched instead, each for a stated reason:
+
+| what | how | why |
+|---|---|---|
+| caption text | `scripts/fetch.sh`, checked against `data/manifest_*.csv` hashes | the corpora's own terms (see `pa_t2a.utils.prepare.captions`); only the `content` and `ntok` rows read it |
+| AtMan's reference files | `scripts/fetch.sh` | CC BY-NC-SA 4.0 cannot travel in an MIT repository; only the port check reads them |
+| model weights (AudioGen, T5, PaSST, CLAP) | downloaded on first use | only needed to re-compute from the model |
+
+The regenerated audio of Table 5 is in `data/tokens/` and `data/redraw/tokens/`, so
+its PaSST and CLAP readout can be redone from a clone without generating anything:
+
+```bash
+python -m pa_t2a.exp.regeneration.factual_eval --dataset clotho --packed data/tokens \
+    --dir out/factual_clotho --chunk 0 --nchunk 1
+```
 
 ## Checking the ports
 

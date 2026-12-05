@@ -94,6 +94,8 @@ for c in $(seq 0 7); do
 done
 $A -m pa_t2a.exp.regeneration.factual_eval --dataset "$DS" --merge \
     --dir "datasets/factual_$DS" --out "$OUT/factual_$DS.json"
+$A -m pa_t2a.utils.prepare.tokens --dataset "$DS" --src "datasets/factual_$DS" \
+    --out "$( [ "$OUT" = data/scores ] && echo data/tokens || echo "$OUT/tokens" )"
 
 # --- supplementary: single-word regeneration (not a table of the paper)
 $A -m pa_t2a.utils.prepare.regen_picks --dataset "$DS" --n "$NPICK" --skip 0 \

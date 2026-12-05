@@ -79,3 +79,5 @@ data/clotho.csv
 !data/redraw/targets/*.pt
 !data/masks/*.npz
 !data/redraw/masks/*.npz
+!data/tokens/*.npz
+!data/redraw/tokens/*.npz

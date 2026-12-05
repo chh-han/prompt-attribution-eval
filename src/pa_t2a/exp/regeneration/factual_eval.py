@@ -21,6 +21,9 @@ of both stages are joined into the one per-caption file the table reads.
         --dir datasets/factual_clotho
     python -m pa_t2a.exp.regeneration.factual_eval --dataset clotho --merge \
         --dir datasets/factual_clotho --out data/scores/factual_clotho.json
+
+`--packed data/tokens` reads the sequences shipped in the repository instead of a
+`factual_gen` directory, so the readout can be redone from a clone alone.
 """
 
 import argparse
@@ -59,6 +62,27 @@ def merge(args) -> int:
     return 0
 
 
+def captions(args):
+    """One {index, J, k, tokens, arm_keys} per caption of this chunk, from factual_gen's
+    .pt files or from the packed copy in the repository."""
+    if args.packed:
+        root = os.path.join(paths.ROOT, args.packed)
+        index = json.load(open(os.path.join(root, f"factual_{args.dataset}.json")))
+        parts = [np.load(p) for p in sorted(glob.glob(
+            os.path.join(root, f"factual_{args.dataset}_p*of*.npz")))]
+        where = {name.split("/")[0]: z for z in parts for name in z.files}
+        for i in sorted(index, key=int)[args.chunk::args.nchunk]:
+            z = where[i]
+            keys = [n.split("/", 1)[1] for n in z.files if n.split("/")[0] == i]
+            yield {"index": int(i), **index[i],
+                   "tokens": {k: torch.from_numpy(z[f"{i}/{k}"]) for k in keys}}
+        return
+    d = os.path.join(paths.ROOT, args.dir)
+    for path in sorted(glob.glob(os.path.join(d, "*.pt")),
+                       key=lambda p: int(os.path.basename(p)[:-3]))[args.chunk::args.nchunk]:
+        yield torch.load(path, map_location="cpu", weights_only=False)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default="test")
@@ -66,6 +90,9 @@ def main() -> int:
     ap.add_argument("--chunk", type=int, default=0)
     ap.add_argument("--nchunk", type=int, default=1)
     ap.add_argument("--merge", action="store_true")
+    ap.add_argument("--packed", default=None,
+                    help="read the sequences packed by pa_t2a.utils.prepare.tokens from this "
+                         "directory instead of the .pt files in --dir")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
     if args.merge:
@@ -100,13 +127,11 @@ def main() -> int:
         return float((p * (np.log(p) - np.log(q))).sum())
 
     d = os.path.join(paths.ROOT, args.dir)
-    blobs = sorted(glob.glob(os.path.join(d, "*.pt")),
-                   key=lambda p: int(os.path.basename(p)[:-3]))[args.chunk::args.nchunk]
+    os.makedirs(d, exist_ok=True)
     out = os.path.join(d, f"eval_{args.dataset}_c{args.chunk}of{args.nchunk}.json")
     rows = json.load(open(out)) if os.path.exists(out) else []
     done = {r["index"] for r in rows}
-    for path in blobs:
-        blob = torch.load(path, map_location="cpu", weights_only=False)
+    for blob in captions(args):
         if blob["index"] in done:
             continue
         q_u, e_u, c_u = read(blob["tokens"]["unmasked"])
