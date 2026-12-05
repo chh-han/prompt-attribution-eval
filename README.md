@@ -130,26 +130,36 @@ the AtMan reference; without it they report `SKIP`, and a skip is not a pass.
 
 ## Re-computing from the model
 
-Needs a GPU, the AudioGenX tree and two environments, because audiocraft pins a
-`transformers` that PaSST's torchvision breaks: one from
-`requirements-audiogenx.lock` (it includes hear21passt, used next to the decoder
-for Table 5), one with PaSST alone.
+Needs a GPU, Python 3.11 and [uv](https://docs.astral.sh/uv/). Two environments,
+because audiocraft pins a `transformers` that PaSST's torchvision breaks; both are
+pinned to the versions the scores were measured with.
 
 ```bash
 bash scripts/fetch.sh                 # captions and the AtMan reference
+bash scripts/build_envs.sh            # env/audiogen and env/passt, from the two lock files
 bash scripts/setup_audiogenx.sh       # AudioGenX at the paper's commit, patched; see third_party/audiogenx
-PY_AUDIOGEN=/path/to/audiocraft-env/bin/python \
-PY_PASST=/path/to/passt-env/bin/python \
+PY_AUDIOGEN=env/audiogen/bin/python PY_PASST=env/passt/bin/python PY_TABLES=.venv/bin/python \
 bash scripts/measure.sh clotho        # or test
 ```
 
 The setup script puts the shipped targets in place, and `measure.sh` then writes to
 the score set they belong to: `data/scores` for Clotho, `data/redraw` for
-AudioCaps. It runs every stage in dependency order, including AudioGenX's
-explainer, Table 5 and the operator analysis. It takes days on one GPU; the
-chunk loops are independent, so split them across machines if you have them.
-Every generation step is seeded, so a re-run reproduces the same audio; AudioGenX's
-explainer is not, so its masks agree with the shipped ones at the level of a seed.
+AudioCaps. It runs every stage in dependency order — removal effects, the three
+operators, the attribution methods, AudioGenX's explainer, Table 5 and the
+single-word check. It takes days on one GPU; the chunk loops are independent, so
+split them across machines if you have them. Every generation step is seeded, so a
+re-run reproduces the same audio; AudioGenX's explainer is not, so its masks agree
+with the shipped ones at the level of a seed.
+
+To check that the whole pipeline runs before committing GPU days to it:
+
+```bash
+LIMIT=3 OUT=out/smoke WORK=out/smoke_work PY_AUDIOGEN=... PY_PASST=... PY_TABLES=... \
+bash scripts/measure.sh clotho
+```
+
+runs every stage on the first three captions; the removal effects and the method
+scores it writes equal the shipped ones for those captions.
 
 ## References
 

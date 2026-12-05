@@ -18,6 +18,10 @@ bash/
 logs/
 *.log
 
+# measure.sh's intermediate files and ad-hoc outputs
+work/
+out/
+
 # data: audio, EnCodec tokens, targets live on disk via the `datasets` symlink;
 # keep only small text artifacts in the repo
 datasets

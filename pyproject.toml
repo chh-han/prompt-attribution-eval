@@ -20,6 +20,10 @@ dependencies = [
     "pandas",
     "torch",
     "spacy",
+    # the T5 tokenizer, for the single-word regeneration's picks; the tables do
+    # not read it
+    "transformers>=4.37,<5",
+    "sentencepiece",
 ]
 
 [project.optional-dependencies]
@@ -28,8 +32,8 @@ dev = ["pytest"]
 # Re-computing the scores from the model needs two further environments, which
 # are not described here because their stacks conflict with this one and with
 # each other: audiocraft pins one transformers, and PaSST pulls timm/torchvision
-# which breaks it. Build them separately -- one from
-# requirements-audiogenx.lock, one with PaSST.
+# which breaks it. scripts/build_envs.sh builds both, from
+# requirements-audiogenx.lock and requirements-passt.lock.
 
 # uv can pin more than pip: the CPU torch wheel instead of the CUDA one, and the
 # spaCy model by URL. `uv sync --frozen` therefore reproduces the environment
