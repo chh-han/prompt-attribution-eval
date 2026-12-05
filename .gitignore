@@ -72,3 +72,10 @@ reference/atman/
 # caption against the hash in `data/manifest_<corpus>.csv`, which IS tracked.
 data/test.csv
 data/clotho.csv
+
+# Shipped despite the binary rules above: the fixed target sequences the scores
+# were measured against, and the AudioGenX masks, packed one file per corpus.
+!data/targets/*.pt
+!data/redraw/targets/*.pt
+!data/masks/*.npz
+!data/redraw/masks/*.npz

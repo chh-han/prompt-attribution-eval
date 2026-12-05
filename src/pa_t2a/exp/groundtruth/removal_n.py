@@ -4,9 +4,10 @@
 
 means the remaining words are not giving the model less information but worse
 information, so f(v) has stopped answering what those words contributed. Both
-sides use the same operator -- row deletion -- and no caption is filtered out,
-because a length filter drops exactly the captions the rate is highest on and
-would report a smaller number for a reason that has nothing to do with removal.
+sides use the same operator -- row deletion unless `--operator` says otherwise --
+and no caption is filtered out, because a length filter drops exactly the
+captions the rate is highest on and would report a smaller number for a reason
+that has nothing to do with removal.
 
 (An earlier draft justified that by saying contamination tracks |v|/L, the
 fraction of the prompt removed. It does not: within a fixed ratio, short
@@ -20,6 +21,13 @@ be scored at this size, not only checked for contamination.
     # one chunk of sixteen; run 0..15 and the table merges them
     python -m pa_t2a.exp.groundtruth.removal_n --dataset test --size 4 --chunk 0 --nchunk 16 \
         --out data/scores/removal_four_test_c0of16.json
+
+`--operator` measures the same removals under another removal operator, which
+`pa_t2a.utils.tables.operators` scores the agreement axis against:
+
+    python -m pa_t2a.exp.groundtruth.removal_n --dataset clotho --sizes 1,2,3 \
+        --operator reencode --chunk 0 --nchunk 16 \
+        --out data/scores/removal_reencode_clotho_c0of16.json
 """
 
 import argparse
@@ -36,7 +44,7 @@ import torch
 
 
 from pa_t2a.model.likelihood import Likelihood                     # noqa: E402
-from pa_t2a.model.operator import RowDeletion                      # noqa: E402
+from pa_t2a.model.operator import PostSoftmaxMask, RowDeletion     # noqa: E402
 
 from pa_t2a import paths
 
@@ -65,6 +73,11 @@ def main() -> int:
     ap.add_argument("--indices", default=None,
                     help="caption indices to run: a file with one per line, "
                          "or a comma-separated list. For finishing a partial run.")
+    ap.add_argument("--operator", default="row_deletion",
+                    choices=("row_deletion", "post_softmax", "reencode"),
+                    help="row_deletion is the paper's D; post_softmax is AudioGenX's "
+                         "lever; reencode deletes the words from the string and "
+                         "encodes the prompt again")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -80,7 +93,8 @@ def main() -> int:
     adapter.lm.eval()
     adapter.lm.float()
     f = Likelihood(adapter)
-    operator = RowDeletion()
+    operator = {"row_deletion": RowDeletion(), "post_softmax": PostSoftmaxMask(),
+                "reencode": None}[args.operator]
 
     wanted = None
     if args.indices:
@@ -123,8 +137,16 @@ def main() -> int:
                 max((max(c) for c in cols if c), default=-1) >= int(instance.n_text):
             continue
         baseline = f(instance)
-        every = [t for c in cols for t in c]
-        d_all = f.removal_effect(instance, operator, every, baseline)
+        words = re.findall(r"\S+", caption)
+
+        def effect(v):
+            if operator is None:
+                kept = " ".join(w for j, w in enumerate(words) if j not in set(v))
+                return baseline - f(instance, conditions=adapter.conditions(kept))
+            return f.removal_effect(instance, operator,
+                                    [t for w in v for t in cols[w]], baseline)
+
+        d_all = effect(range(L))
         for size in sizes:
             total = comb(L, size)
             if args.samples and total > args.samples:
@@ -139,10 +161,9 @@ def main() -> int:
             else:
                 subsets = list(itertools.combinations(range(L), size))
                 exhaustive = True
-            d = np.asarray([f.removal_effect(instance, operator,
-                                             [t for w in v for t in cols[w]], baseline)
-                            for v in subsets])
-            rows.append({"index": ci, "L": L, "size": size, "f_full": baseline,
+            d = np.asarray([effect(v) for v in subsets])
+            rows.append({"index": ci, "L": L, "size": size, "operator": args.operator,
+                         "f_full": baseline,
                          "d_all": d_all, "n_subsets": len(d), "exhaustive": exhaustive,
                          "n_contaminated": int((d > d_all).sum()),
                          "subsets": [list(v) for v in subsets] if not exhaustive else None,

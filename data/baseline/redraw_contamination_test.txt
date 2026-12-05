@@ -1,0 +1,11 @@
+test: contamination, D(v) > D(all), row deletion on both sides
+
+   |v|    macro    micro   macro L>=10  captions    subsets
+     1    1.30%    0.67%         0.29%       995      10064
+     2    3.74%    0.94%         0.82%       995      59763
+     3    6.06%    1.05%         1.73%       944     279374
+     4    9.46%    1.14%         3.22%       885    1135765
+     5   13.03%    9.09%         5.32%       810      42503
+
+  The rate rises smoothly with size: there is no cliff, so where to cut the
+  expansion is a tolerance and this is its price.

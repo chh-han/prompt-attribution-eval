@@ -1,4 +1,10 @@
-"""Print the regeneration-axis tables (Panel A and Panel B) from stored scores.
+"""Print the single-word regeneration check (Panel A and Panel B) from stored scores.
+
+SUPPLEMENTARY -- this is not a table of the paper. Each method names its most and
+least important noun, each is deleted on its own, the audio is regenerated, and
+the change in the class named after the word (CPD) and in PaSST (ED, Fid, KL) is
+compared between the two. The paper's Table 5 is the factual/counterfactual
+version: `pa_t2a.utils.tables.factual`.
 
 CPU only, no model and no PaSST: the per-caption scores are already committed.
 
@@ -29,7 +35,7 @@ def main() -> int:
     axis = RegenerationAxis.from_results(f"{r}/regen_methods{s}_passt.json",
                                          f"{r}/regen_methods{s}_embed.json")
 
-    print(f"REGENERATION AXIS — {args.dataset}\n")
+    print(f"SINGLE-WORD REGENERATION (supplementary, not in the paper) — {args.dataset}\n")
     print("Panel A — per method")
     print(f"  {'method':<38}" + "".join(f"{names.label(m):>34}" for m in names.METRICS))
     for m in axis.methods:

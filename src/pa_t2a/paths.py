@@ -15,8 +15,15 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 DATA = os.path.join(ROOT, "data")
-#: per-caption scores every table is built from
-SCORES = os.path.join(DATA, "scores")
+#: per-caption scores every table is built from. PA_T2A_SCORES points the same
+#: tables at another score set, such as the second AudioCaps draw in data/redraw.
+SCORES = os.environ.get("PA_T2A_SCORES", os.path.join(DATA, "scores"))
+#: the second, independent AudioCaps draw: its own targets, scores and masks
+REDRAW = os.path.join(DATA, "redraw")
+#: fixed target sequences Z that the scores were measured against
+TARGETS = os.path.join(DATA, "targets")
+#: AudioGenX explainer masks, one compressed file per corpus
+MASKS = os.path.join(DATA, "masks")
 #: frozen table output, so a change of code cannot move a number unnoticed
 BASELINE = os.path.join(DATA, "baseline")
 #: caption text, fetched rather than shipped (see pa_t2a.utils.prepare.captions)
@@ -37,3 +44,11 @@ def corpus_csv(dataset: str) -> str:
 
 def manifest(dataset: str) -> str:
     return os.path.join(DATA, f"manifest_{dataset}.csv")
+
+
+def packed_masks(dataset: str) -> str:
+    """The packed AudioGenX masks that belong to the score set in use: the masks
+    depend on the target sequence, so the second draw has its own."""
+    if os.path.abspath(SCORES) == os.path.abspath(REDRAW):
+        return os.path.join(REDRAW, "masks", f"{dataset}.npz")
+    return os.path.join(MASKS, f"{dataset}.npz")

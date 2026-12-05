@@ -1,0 +1,42 @@
+clotho (data/scores): 1045 captions, AudioGenX's mask size median 0.466 of the prompt (7 tokens)
+
+Table 5 -- change from the unmasked prompt under the same five seeds, mean over captions (standard error)
+                                         Fid F            Fid CF              KL F             KL CF              ED F             ED CF       ED (CLAP) F      ED (CLAP) CF
+  Seeds only, five seeds        0.0340 (0.0030)                --    0.8450 (0.0193)                --    0.0796 (0.0017)                --    0.0764 (0.0015)                --
+  Random mask                   0.1221 (0.0052)    0.1082 (0.0048)    1.7567 (0.0376)    1.6114 (0.0340)    0.1910 (0.0043)    0.1748 (0.0039)    0.2301 (0.0052)    0.2111 (0.0049)
+  AudioGenX                     0.0287 (0.0036)    0.2201 (0.0054)    0.9053 (0.0226)    2.8659 (0.0363)    0.0946 (0.0025)    0.3197 (0.0047)    0.1028 (0.0030)    0.4139 (0.0052)
+  AtMan, target word only       0.0476 (0.0035)    0.1939 (0.0055)    0.9481 (0.0214)    2.5280 (0.0362)    0.0875 (0.0021)    0.2894 (0.0048)    0.0915 (0.0025)    0.3642 (0.0051)
+  phi (exact LOO)               0.0529 (0.0035)    0.1868 (0.0054)    0.9928 (0.0228)    2.4511 (0.0371)    0.0960 (0.0026)    0.2803 (0.0047)    0.1038 (0.0030)    0.3535 (0.0051)
+  AtMan                         0.0413 (0.0036)    0.1929 (0.0056)    0.9469 (0.0224)    2.5786 (0.0368)    0.0957 (0.0025)    0.2896 (0.0046)    0.1012 (0.0028)    0.3715 (0.0052)
+  Chefer et al.                 0.0661 (0.0038)    0.1683 (0.0056)    1.1097 (0.0264)    2.3158 (0.0379)    0.1078 (0.0030)    0.2578 (0.0045)    0.1205 (0.0037)    0.3258 (0.0053)
+  Grad-CAM-e                    0.0889 (0.0051)    0.1455 (0.0054)    1.5362 (0.0364)    1.9476 (0.0378)    0.1677 (0.0040)    0.2125 (0.0045)    0.2015 (0.0050)    0.2612 (0.0054)
+  Grad-CAM-a                    0.1290 (0.0053)    0.1043 (0.0051)    1.8628 (0.0423)    1.6811 (0.0379)    0.2009 (0.0048)    0.1882 (0.0043)    0.2482 (0.0059)    0.2277 (0.0052)
+  Seeds only regenerates the unmasked prompt under five other seeds; without a mask
+  there is no counterfactual condition.
+
+Ladder -- CF - F, mean over captions; (rank) among the published methods
+  step                                               AudioGenX             AtMan     Chefer et al.        Grad-CAM-e        Grad-CAM-a
+  S0  row deletion, fixed Z, AudioGen             +0.0498 (2)      +0.0676 (1)      +0.0457 (3)      +0.0112 (4)      +0.0073 (5)
+  S1  post-softmax, fixed Z, AudioGen             +0.0510 (2)      +0.0632 (1)      +0.0475 (3)      +0.0126 (4)      +0.0032 (5)
+  S2  post-softmax, regenerated, AudioGen         +0.2663 (2)      +0.2692 (1)      +0.1821 (3)      +0.0952 (4)      +0.0050 (5)
+  S3  post-softmax, regenerated, PaSST KL         +1.9606 (1)      +1.6317 (2)      +1.2060 (3)      +0.4114 (4)      -0.1817 (5)
+  S3  post-softmax, regenerated, PaSST Fid        +0.1914 (1)      +0.1516 (2)      +0.1022 (3)      +0.0566 (4)      -0.0247 (5)
+  S3  post-softmax, regenerated, PaSST ED         +0.2251 (1)      +0.1939 (2)      +0.1500 (3)      +0.0448 (4)      -0.0127 (5)
+  S3  post-softmax, regenerated, CLAP ED          +0.3111 (1)      +0.2703 (2)      +0.2053 (3)      +0.0597 (4)      -0.0205 (5)
+
+  AtMan - AudioGenX in CF - F, paired over captions, 95% bootstrap interval (4000 resamples)
+    S0  row deletion, fixed Z, AudioGen         +0.0178  [+0.0154, +0.0203]  ahead: AtMan
+    S1  post-softmax, fixed Z, AudioGen         +0.0122  [+0.0103, +0.0142]  ahead: AtMan
+    S2  post-softmax, regenerated, AudioGen     +0.0029  [-0.0511, +0.0578]  ahead: neither
+    S3  post-softmax, regenerated, PaSST KL     -0.3289  [-0.4167, -0.2421]  ahead: AudioGenX
+    S3  post-softmax, regenerated, PaSST Fid    -0.0398  [-0.0531, -0.0266]  ahead: AudioGenX
+    S3  post-softmax, regenerated, PaSST ED     -0.0312  [-0.0399, -0.0221]  ahead: AudioGenX
+    S3  post-softmax, regenerated, CLAP ED      -0.0408  [-0.0535, -0.0276]  ahead: AudioGenX
+
+  Kendall tau between the rankings of consecutive steps
+      lik_row -> lik_post   +1.00
+     lik_post -> regen_lik  +1.00
+    regen_lik -> kl         +0.80
+           kl -> fid        +1.00
+          fid -> ed         +1.00
+           ed -> ed_clap    +1.00

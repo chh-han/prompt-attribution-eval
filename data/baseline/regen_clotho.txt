@@ -1,4 +1,4 @@
-REGENERATION AXIS — clotho
+SINGLE-WORD REGENERATION (supplementary, not in the paper) — clotho
 
 Panel A — per method
   method                                                               CPD                                ED                               Fid                                KL

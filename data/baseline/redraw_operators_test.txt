@@ -1,0 +1,43 @@
+test (data/redraw): agreement axis, median over captions of Spearman's rho, against the removal effects of three operators
+
+  removals of 2 words, 944 captions covered by every operator
+                                                           SUM                                       MEAN                   
+                                          row deletion  post-softmax   re-encoding  row deletion  post-softmax   re-encoding
+  phi, same operator                             0.968         0.981         0.806         0.968         0.981         0.806
+  AtMan, target word only                        0.952         0.884         0.602         0.896         0.858         0.571
+  phi, post-softmax mask                         0.880         0.981         0.571         0.880         0.981         0.571
+  AtMan                                          0.797         0.697         0.486         0.753         0.697         0.474
+  AudioGenX                                      0.572         0.543         0.305         0.457         0.517         0.218
+  Chefer et al.                                  0.486         0.388         0.293         0.306         0.329         0.204
+  content, one bit                               0.380         0.488         0.195         0.380         0.488         0.195
+  ntok, tokens per word                          0.359         0.182         0.194         0.359         0.182         0.194
+  Grad-CAM-a                                     0.257         0.040         0.077         0.164        -0.018         0.029
+  Grad-CAM-e                                     0.224         0.236         0.119         0.147         0.197         0.088
+
+    published methods, sum  row deletion  AtMan > AudioGenX > Chefer et al. > Grad-CAM-a > Grad-CAM-e
+    published methods, sum  post-softmax  AtMan > AudioGenX > Chefer et al. > Grad-CAM-e > Grad-CAM-a
+    published methods, sum  re-encoding   AtMan > AudioGenX > Chefer et al. > Grad-CAM-e > Grad-CAM-a
+    published methods, mean row deletion  AtMan > AudioGenX > Chefer et al. > Grad-CAM-a > Grad-CAM-e
+    published methods, mean post-softmax  AtMan > AudioGenX > Chefer et al. > Grad-CAM-e > Grad-CAM-a
+    published methods, mean re-encoding   AtMan > AudioGenX > Chefer et al. > Grad-CAM-e > Grad-CAM-a
+
+  removals of 3 words, 944 captions covered by every operator
+                                                           SUM                                       MEAN                   
+                                          row deletion  post-softmax   re-encoding  row deletion  post-softmax   re-encoding
+  phi, same operator                             0.930         0.964         0.721         0.930         0.964         0.721
+  AtMan, target word only                        0.912         0.882         0.612         0.841         0.839         0.559
+  phi, post-softmax mask                         0.856         0.964         0.587         0.856         0.964         0.587
+  AtMan                                          0.770         0.719         0.505         0.721         0.724         0.478
+  AudioGenX                                      0.555         0.535         0.319         0.433         0.518         0.219
+  Chefer et al.                                  0.484         0.380         0.307         0.298         0.320         0.210
+  content, one bit                               0.346         0.464         0.179         0.346         0.464         0.179
+  ntok, tokens per word                          0.364         0.185         0.201         0.364         0.185         0.201
+  Grad-CAM-a                                     0.229         0.006         0.072         0.139        -0.053         0.029
+  Grad-CAM-e                                     0.200         0.203         0.107         0.121         0.158         0.068
+
+    published methods, sum  row deletion  AtMan > AudioGenX > Chefer et al. > Grad-CAM-a > Grad-CAM-e
+    published methods, sum  post-softmax  AtMan > AudioGenX > Chefer et al. > Grad-CAM-e > Grad-CAM-a
+    published methods, sum  re-encoding   AtMan > AudioGenX > Chefer et al. > Grad-CAM-e > Grad-CAM-a
+    published methods, mean row deletion  AtMan > AudioGenX > Chefer et al. > Grad-CAM-a > Grad-CAM-e
+    published methods, mean post-softmax  AtMan > AudioGenX > Chefer et al. > Grad-CAM-e > Grad-CAM-a
+    published methods, mean re-encoding   AtMan > AudioGenX > Chefer et al. > Grad-CAM-e > Grad-CAM-a

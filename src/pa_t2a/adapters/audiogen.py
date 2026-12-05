@@ -160,6 +160,17 @@ class AudioGenAdapter(AttributionModel):
             n_text=n_text,
         )
 
+    @torch.no_grad()
+    def conditions(self, caption):
+        """Condition tensors for a caption encoded from its string, with the null
+        half classifier-free guidance needs. Re-encoding a caption with words
+        deleted from the string is the removal that moves the surviving words."""
+        from audiocraft.modules.conditioners import ClassifierFreeGuidanceDropout
+        attributes, _ = self.explainer.prepare_tokens_and_attributes([caption])
+        null_attr = ClassifierFreeGuidanceDropout(p=1.0)(attributes)
+        tokenized = self.lm.condition_provider.tokenize(attributes + null_attr)
+        return _detach_conditions(self.lm.condition_provider(tokenized))
+
     def n_maskable(self, inst: AudioGenInstance) -> int:
         return int(inst.n_text)
 

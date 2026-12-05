@@ -24,7 +24,13 @@ def main() -> int:
     ap.add_argument("--n", type=int, default=150)
     ap.add_argument("--skip", type=int, default=100)
     ap.add_argument("--out", default="datasets/regen_methods/picks.json")
+    ap.add_argument("--masks", default=None,
+                    help="AudioGenX masks, the explainer's <ds>_fast directory or a packed "
+                         ".npz; default: the packed masks of the score set in use")
     args = ap.parse_args()
+    from pa_t2a.predictors import ExplainerMask
+    masks = ExplainerMask("audiogenx", os.path.join(
+        paths.ROOT, args.masks) if args.masks else paths.packed_masks(args.dataset))
     import spacy
     from transformers import AutoTokenizer
     nlp = spacy.load("en_core_web_sm")
@@ -57,9 +63,9 @@ def main() -> int:
         cand = [i for i in range(len(spans))
                 if len(cols[i]) == 1 and pos[i] == "NOUN" and d1[i] > 0]
         if len(cand) < 2: continue
-        mp = f"{paths.ROOT}/audiogenX/results/{DS}_fast/{ci}.pth"
-        if not os.path.exists(mp): continue
-        M = torch.load(mp, map_location="cpu", mmap=True, weights_only=True)["mask"].float().numpy()
+        # A caption without its mask raises rather than dropping out: a silent skip
+        # builds the axis on whichever captions happened to have finished.
+        M = masks.mask(ci)
         if M.shape[1] != len(offs): continue
         k = np.ones(M.shape[0], bool); k[:4] = False; k[M.shape[0]-2:] = False
         agx = np.array([M[k][:, cols[i]].mean() for i in range(len(spans))])
