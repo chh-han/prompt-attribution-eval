@@ -45,7 +45,7 @@ The cheap region is still the exact region -- for a different reason than stated
 COST: 1 + L + L(L-1)/2 forwards per caption, ~10 s at L=10 on a GH200.
 
     python -m pa_t2a.exp.groundtruth.removal_two --dataset test --limit 1000 --fp32 \
-        --out data/scores/removal_two_test.json
+        --out data/paper/scores/removal_two_test.json
 """
 
 import argparse

@@ -8,7 +8,7 @@ checks a synthetic test cannot give.
 
     python -m pa_t2a.exp.attribution.gradcam_run --dataset test --verify
     python -m pa_t2a.exp.attribution.gradcam_run --dataset test --limit 1000 \
-        --out data/scores/gradcam_test_1000.json
+        --out data/paper/scores/gradcam_test_1000.json
 """
 import argparse, json, os, sys, time
 import pandas as pd, torch, torch.nn.functional as F

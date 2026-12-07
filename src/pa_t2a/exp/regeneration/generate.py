@@ -25,14 +25,14 @@ change between the two axes can be located one factor at a time:
     regen_lik   post-softmax mask, regenerated Z', mean_s [log p(U_s|U) - log p(Z'_s|U)]
 
 where U_s is the unmasked prompt's draw under seed s. STAGE B
-(`factual_eval`) decodes the stored sequences and reads them with PaSST and CLAP.
+(`read`) decodes the stored sequences and reads them with PaSST and CLAP.
 
 The scores the methods rank by are read from `paths.SCORES`; the AudioGenX mask
 from `--masks`, either the explainer's output directory or a packed `.npz`.
 Resumable: captions already in the chunk's JSON are skipped.
 
-    python -m pa_t2a.exp.regeneration.factual_gen --dataset clotho --chunk 0 --nchunk 32 \
-        --masks data/masks/clotho.npz --outdir datasets/factual_clotho
+    python -m pa_t2a.exp.regeneration.generate --dataset clotho --chunk 0 --nchunk 32 \
+        --masks data/paper/masks/clotho.npz --outdir work/regeneration_clotho
 """
 
 import argparse

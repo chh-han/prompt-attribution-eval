@@ -1,4 +1,4 @@
-test (data/redraw): 1000 captions, AudioGenX's mask size median 0.439 of the prompt (6 tokens)
+test (data/redraw/scores): 1000 captions, AudioGenX's mask size median 0.439 of the prompt (6 tokens)
 
 Table 5 -- change from the unmasked prompt under the same five seeds, mean over captions (standard error)
                                          Fid F            Fid CF              KL F             KL CF              ED F             ED CF       ED (CLAP) F      ED (CLAP) CF

@@ -1,6 +1,6 @@
 """STAGE B of Table 5 -- read the regenerated audio with PaSST and with CLAP.
 
-Decodes the token sequences `factual_gen` stored and reads every arm against the
+Decodes the token sequences `generate` stored and reads every arm against the
 unmasked prompt generated under the same five seeds, U_1..U_5:
 
     Fid     = q_y(U) - mean_s q_y(Z'_s)                  q(U) = mean_t q(U_t), y = argmax q(U)
@@ -17,13 +17,13 @@ Runs in the audiocraft environment, which decodes the sequences; its lock carrie
 hear21passt, and CLAP comes with its transformers. With `--merge`, the chunk files
 of both stages are joined into the one per-caption file the table reads.
 
-    python -m pa_t2a.exp.regeneration.factual_eval --dataset clotho --chunk 0 --nchunk 8 \
-        --dir datasets/factual_clotho
-    python -m pa_t2a.exp.regeneration.factual_eval --dataset clotho --merge \
-        --dir datasets/factual_clotho --out data/scores/factual_clotho.json
+    python -m pa_t2a.exp.regeneration.read --dataset clotho --chunk 0 --nchunk 8 \
+        --dir work/regeneration_clotho
+    python -m pa_t2a.exp.regeneration.read --dataset clotho --merge \
+        --dir work/regeneration_clotho --out data/paper/scores/regeneration_clotho.json
 
-`--packed data/tokens` reads the sequences shipped in the repository instead of a
-`factual_gen` directory, so the readout can be redone from a clone alone.
+`--packed data/paper/tokens` reads the sequences shipped in the repository instead of a
+`generate` directory, so the readout can be redone from a clone alone.
 """
 
 import argparse
@@ -63,13 +63,13 @@ def merge(args) -> int:
 
 
 def captions(args):
-    """One {index, J, k, tokens, arm_keys} per caption of this chunk, from factual_gen's
+    """One {index, J, k, tokens, arm_keys} per caption of this chunk, from generate's
     .pt files or from the packed copy in the repository."""
     if args.packed:
         root = os.path.join(paths.ROOT, args.packed)
-        index = json.load(open(os.path.join(root, f"factual_{args.dataset}.json")))
+        index = json.load(open(os.path.join(root, f"regeneration_{args.dataset}.json")))
         parts = [np.load(p) for p in sorted(glob.glob(
-            os.path.join(root, f"factual_{args.dataset}_p*of*.npz")))]
+            os.path.join(root, f"regeneration_{args.dataset}_p*of*.npz")))]
         where = {name.split("/")[0]: z for z in parts for name in z.files}
         for i in sorted(index, key=int)[args.chunk::args.nchunk]:
             z = where[i]

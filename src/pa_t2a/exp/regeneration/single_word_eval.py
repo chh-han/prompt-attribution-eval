@@ -13,8 +13,8 @@ Contrasts are computed ONLY on captions where the two methods picked differently
 -- where they agree the difference is identically zero and would shrink the CI
 for free. The n is reported for every contrast.
 
-    python -m pa_t2a.exp.regeneration.regen_methods_eval --dir datasets/regen_methods \
-        --out data/scores/regen_methods_passt.json        # PaSST environment
+    python -m pa_t2a.exp.regeneration.single_word_eval --dir work/single_word \
+        --out data/paper/scores/single_word_passt.json        # PaSST environment
 """
 import argparse, json, os, sys
 import numpy as np, torch
@@ -39,9 +39,9 @@ def boot(v, n=8000, seed=0):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", default="datasets/regen_methods")
+    ap.add_argument("--dir", default="work/single_word")
     ap.add_argument("--device", default="cuda")
-    ap.add_argument("--out", default="data/scores/regen_methods_passt.json")
+    ap.add_argument("--out", default="data/paper/scores/single_word_passt.json")
     args = ap.parse_args()
     import torchaudio
     from hear21passt.base import get_basic_model

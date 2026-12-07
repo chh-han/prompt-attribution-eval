@@ -1,4 +1,4 @@
-test (data/redraw): agreement axis, median over captions of Spearman's rho, against the removal effects of three operators
+test (data/redraw/scores): agreement axis, median over captions of Spearman's rho, against the removal effects of three operators
 
   removals of 2 words, 944 captions covered by every operator
                                                            SUM                                       MEAN                   

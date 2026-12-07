@@ -44,7 +44,7 @@ for ds in test clotho; do
     mkdir -p "$DEST/data/$ds"
     [ -f "$ROOT/data/$ds.csv" ] && cp "$ROOT/data/$ds.csv" "$DEST/data/$ds/$ds.csv"
 done
-[ -f "$DEST/data/clotho/sequences.pt" ] || cp "$ROOT/data/targets/clotho_sequences.pt" "$DEST/data/clotho/sequences.pt"
+[ -f "$DEST/data/clotho/sequences.pt" ] || cp "$ROOT/data/paper/targets/clotho_sequences.pt" "$DEST/data/clotho/sequences.pt"
 [ -f "$DEST/data/test/sequences.pt" ] || cp "$ROOT/data/redraw/targets/test_sequences.pt" "$DEST/data/test/sequences.pt"
 echo "AudioGenX ready at $DEST"
 echo "  Clotho targets: the paper's own. AudioCaps targets: the second draw (data/redraw);"

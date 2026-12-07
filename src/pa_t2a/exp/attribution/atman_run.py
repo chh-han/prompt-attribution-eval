@@ -17,7 +17,7 @@ Score for token j = drop in log p(Z|U) per token, the same objective the ground
 truth uses. Cost: 2*J forwards per caption.
 
     python -m pa_t2a.exp.attribution.atman_run --dataset test --limit 1000 \
-        --out data/scores/atman_test_1000.json
+        --out data/paper/scores/atman_test_1000.json
 """
 import argparse, json, os, sys, time
 import pandas as pd, torch, torch.nn.functional as F

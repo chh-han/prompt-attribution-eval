@@ -25,7 +25,7 @@ two medians: the two differ, and the second is not what a reader would compute.
 row-to-row correspondence to compare at all. It is zero on both datasets.
 
     python -m pa_t2a.exp.groundtruth.embedding_displacement --dataset test \
-        --limit 1000 --out data/scores/displacement_test_1000.json
+        --limit 1000 --out data/paper/scores/displacement_test_1000.json
 """
 
 import argparse

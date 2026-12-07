@@ -7,7 +7,7 @@ written: the mask size k = round(mean(mask) * J) sits on a rounding boundary for
 some prompts, and a lower precision would move it.
 
     python -m pa_t2a.utils.prepare.masks --src audiogenX/results/clotho_fast \
-        --n 1045 --out data/masks/clotho.npz
+        --n 1045 --out data/paper/masks/clotho.npz
 """
 import argparse
 import os

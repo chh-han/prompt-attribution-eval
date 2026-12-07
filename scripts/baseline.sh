@@ -14,27 +14,28 @@ run () {   # run NAME [ENV=...] module args...
     env "$@" > "$TMP/$name"
 }
 M="python -m pa_t2a.utils.tables"
-run displacement.txt           $M.displacement
-run properties_size4.txt       $M.properties --size 4
+run displacement.txt                 $M.displacement
+run properties_size4.txt             $M.properties --size 4
 for ds in test clotho; do
-    run contamination_$ds.txt  $M.contamination --dataset $ds
-    run agreement_$ds.txt      $M.agreement --dataset $ds --pos --size 2
-    run agreement_${ds}_size3.txt $M.agreement --dataset $ds --pos --size 3
-    run agreement_${ds}_size4.txt $M.agreement --dataset $ds --pos --size 4
-    run expansion_$ds.txt      $M.expansion --dataset $ds
-    run regen_$ds.txt          $M.regeneration --dataset $ds
+    run contamination_$ds.txt        $M.contamination --dataset $ds
+    run agreement_$ds.txt            $M.agreement --dataset $ds --pos --size 2
+    run agreement_${ds}_size3.txt    $M.agreement --dataset $ds --pos --size 3
+    run agreement_${ds}_size4.txt    $M.agreement --dataset $ds --pos --size 4
+    run expansion_$ds.txt            $M.expansion --dataset $ds
+    run single_word_$ds.txt          $M.single_word --dataset $ds
 done
-run factual_clotho.txt         $M.factual --dataset clotho
-run operators_clotho.txt       $M.operators --dataset clotho --pos
-R=PA_T2A_SCORES=data/redraw
-run redraw_contamination_test.txt $R $M.contamination --dataset test
-run redraw_agreement_test.txt     $R $M.agreement --dataset test --pos --size 2 --masks data/redraw/masks/test.npz
-run redraw_agreement_test_size3.txt $R $M.agreement --dataset test --pos --size 3 --masks data/redraw/masks/test.npz
-run redraw_agreement_test_size4.txt $R $M.agreement --dataset test --pos --size 4 --masks data/redraw/masks/test.npz
-run redraw_regen_test.txt         $R $M.regeneration --dataset test
-run redraw_expansion_test.txt     $R $M.expansion --dataset test
-run redraw_factual_test.txt       $R $M.factual --dataset test
-run redraw_operators_test.txt     $R $M.operators --dataset test --pos
+run regeneration_clotho.txt          $M.regeneration --dataset clotho
+run operators_clotho.txt             $M.operators --dataset clotho --pos
+R=PA_T2A_SET=redraw
+K="--masks data/redraw/masks/test.npz"
+run redraw_contamination_test.txt    $R $M.contamination --dataset test
+run redraw_agreement_test.txt        $R $M.agreement --dataset test --pos --size 2 $K
+run redraw_agreement_test_size3.txt  $R $M.agreement --dataset test --pos --size 3 $K
+run redraw_agreement_test_size4.txt  $R $M.agreement --dataset test --pos --size 4 $K
+run redraw_expansion_test.txt        $R $M.expansion --dataset test
+run redraw_single_word_test.txt      $R $M.single_word --dataset test
+run redraw_regeneration_test.txt     $R $M.regeneration --dataset test
+run redraw_operators_test.txt        $R $M.operators --dataset test --pos
 
 if [ "${1:-}" = --write ]; then
     cp "$TMP"/*.txt "$B"/

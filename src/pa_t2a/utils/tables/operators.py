@@ -12,7 +12,7 @@ that operator's own single-word drop. All three are scored on the same captions,
 the ones every operator file covers (more than three words).
 
     python -m pa_t2a.utils.tables.operators --dataset clotho
-    PA_T2A_SCORES=data/redraw python -m pa_t2a.utils.tables.operators --dataset test
+    PA_T2A_SET=redraw python -m pa_t2a.utils.tables.operators --dataset test
 """
 
 import argparse

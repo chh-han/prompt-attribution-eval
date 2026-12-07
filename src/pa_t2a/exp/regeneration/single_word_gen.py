@@ -7,8 +7,8 @@ the same `text_mask` Eq.2 knob §1.7 used.
 
 Resumable: a caption whose .pt exists is skipped.
 
-    python -m pa_t2a.exp.regeneration.regen_methods_gen --seeds 5 \
-        --picks datasets/regen_methods/picks.json --outdir datasets/regen_methods
+    python -m pa_t2a.exp.regeneration.single_word_gen --seeds 5 \
+        --picks work/single_word/picks.json --outdir work/single_word
 """
 import argparse, json, os, sys, time
 import torch
@@ -18,8 +18,8 @@ from pa_t2a import paths
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--picks", default="datasets/regen_methods/picks.json")
-    ap.add_argument("--outdir", default="datasets/regen_methods")
+    ap.add_argument("--picks", default="work/single_word/picks.json")
+    ap.add_argument("--outdir", default="work/single_word")
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--seed0", type=int, default=1234)
     ap.add_argument("--chunk", type=int, default=int(os.environ.get("SLURM_ARRAY_TASK_ID", -1)))

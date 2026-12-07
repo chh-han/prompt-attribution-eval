@@ -1,8 +1,8 @@
 """How far did the GENERATED AUDIO move -- embedding distance, not a target class.
 
 This is the AudioGenX-style question ("regenerate and measure the change") rather
-than the targeted class test of `regen_methods_eval.py`. Same audio, no
-regeneration: `datasets/regen_methods/*.pt` already holds original + one arm per
+than the targeted class test of `single_word_eval.py`. Same audio, no
+regeneration: `work/single_word/*.pt` already holds original + one arm per
 distinct removal, 5 seeds each, all arms sharing the RNG stream.
 
     d(arm)  = 1 - cos( mean PaSST embedding of orig , mean of arm )
@@ -16,8 +16,8 @@ distinct removal, 5 seeds each, all arms sharing the RNG stream.
 statistic before the run; this is a different statistic on the same audio, so it
 is EXPLORATORY and its job is to generate the next hypothesis, not to settle one.
 
-    python -m pa_t2a.exp.regeneration.regen_methods_embed --dir datasets/regen_methods \
-        --out data/scores/regen_methods_embed.json        # PaSST environment
+    python -m pa_t2a.exp.regeneration.single_word_embed --dir work/single_word \
+        --out data/paper/scores/single_word_embed.json        # PaSST environment
 """
 import argparse, json, os, sys
 import numpy as np, torch
@@ -42,9 +42,9 @@ def boot(v, n=8000, seed=0):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", default="datasets/regen_methods")
+    ap.add_argument("--dir", default="work/single_word")
     ap.add_argument("--device", default="cuda")
-    ap.add_argument("--out", default="data/scores/regen_methods_embed.json")
+    ap.add_argument("--out", default="data/paper/scores/single_word_embed.json")
     args = ap.parse_args()
     import torchaudio
     from hear21passt.base import get_basic_model

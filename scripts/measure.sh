@@ -13,13 +13,14 @@
 #   PA_T2A_AUDIOGENX  the AudioGenX tree (default: ./audiogenX)
 #
 # Every stage scores the target sequences in $PA_T2A_AUDIOGENX/data/<ds>/sequences.pt
-# and writes to the score set that belongs to them: data/scores for Clotho, whose
-# shipped targets are the paper's own, and data/redraw for AudioCaps, whose shipped
-# targets are the second draw (see README). Set OUT to write elsewhere. Intermediate
-# files -- generated sequences, the explainer's output -- go to WORK (default ./work).
+# and writes to the score set that belongs to them (see paths.py): data/paper for
+# Clotho, whose shipped targets are the paper's own, and data/redraw for AudioCaps,
+# whose shipped targets are the second draw. SET names another directory to write
+# to. Intermediate files -- generated sequences, the explainer's output -- go to
+# WORK (default ./work).
 #
 # LIMIT=n runs every stage on the first n captions, one chunk each, as a check that
-# the pipeline runs end to end; it requires an OUT of its own.
+# the pipeline runs end to end; it requires a SET of its own.
 #
 # Hours per stage on one GPU; the chunk loops are independent, so split them across
 # machines if you have them.
@@ -31,14 +32,18 @@ N=$([ "$DS" = clotho ] && echo 1045 || echo 1000)
 # Eligible captions for the single-word regeneration, as preregistered.
 NPICK=$([ "$DS" = clotho ] && echo 638 || echo 640)
 LIMIT=${LIMIT:-}
-if [ -n "$LIMIT" ] && [ -z "${OUT:-}" ]; then
-    echo "LIMIT=$LIMIT needs an OUT of its own, so a partial run cannot overwrite the scores" >&2
+if [ -n "$LIMIT" ] && [ -z "${SET:-}" ]; then
+    echo "LIMIT=$LIMIT needs a SET of its own, so a partial run cannot overwrite the scores" >&2
     exit 1
 fi
-OUT=${OUT:-$([ "$DS" = clotho ] && echo data/scores || echo data/redraw)}
+SET=${SET:-$([ "$DS" = clotho ] && echo paper || echo redraw)}
+case "$SET" in paper|redraw) SETDIR=data/$SET ;; *) SETDIR=$SET ;; esac
+export PA_T2A_SET=$SET
+OUT=$SETDIR/scores                 # per-caption scores
+MASKS=$SETDIR/masks/$DS.npz        # AudioGenX's masks, packed
+TOKENS=$SETDIR/tokens              # Table 5's regenerated sequences, packed
 WORK=${WORK:-work}
 mkdir -p "$OUT" "$WORK"
-export PA_T2A_SCORES=$ROOT/$OUT
 AGX=${PA_T2A_AUDIOGENX:-$ROOT/audiogenX}
 export PA_T2A_AUDIOGENX=$AGX
 export PYTHONPATH="$AGX:$ROOT/src:${PYTHONPATH:-}"     # AudioGenX's audiocraft, then this package
@@ -47,10 +52,6 @@ abs () { case $1 in /*) echo "$1" ;; */*) echo "$ROOT/$1" ;; *) echo "$1" ;; esa
 A=$(abs "${PY_AUDIOGEN:-python}")  # AudioGen through audiocraft
 P=$(abs "${PY_PASST:-python}")     # PaSST, the audio classifier
 T=$(abs "${PY_TABLES:-python}")    # the CPU analysis environment
-case "$OUT" in
-    data/scores) MASKS=data/masks/$DS.npz; TOKENS=data/tokens ;;
-    *)           MASKS=$OUT/masks/$DS.npz; TOKENS=$OUT/tokens ;;
-esac
 
 if [ -n "$LIMIT" ]; then
     RUN_N=$LIMIT; NPICK=$LIMIT; C3=1; C4=1; C5=1; COP=1; CX=1; CG=1; CE=1
@@ -81,7 +82,7 @@ for c in $(seq 0 $((C5 - 1))); do
       --out "$OUT/removal_five_${DS}_c${c}of${C5}.json"
 done
 $A -m pa_t2a.exp.groundtruth.removal_effects --dataset "$DS" "${LIM[@]}" \
-    --operator post_softmax --out "$OUT/postsoftmax_${DS}_$N.json"
+    --operator post_softmax --out "$OUT/loo_postsoftmax_${DS}_$N.json"
 $A -m pa_t2a.exp.groundtruth.embedding_displacement --dataset "$DS" "${LIM[@]}" \
     --out "$OUT/displacement_${DS}_$N.json"
 
@@ -109,24 +110,24 @@ $A -m pa_t2a.utils.prepare.masks --src "$AGX/results/${DS}_fast" --n "$RUN_N" --
 
 # --- Table 5: regeneration under the factual and counterfactual masks
 for c in $(seq 0 $((CG - 1))); do
-  $A -m pa_t2a.exp.regeneration.factual_gen --dataset "$DS" --masks "$MASKS" \
-      ${LIMIT:+--limit "$LIMIT"} --chunk "$c" --nchunk "$CG" --outdir "$WORK/factual_$DS"
+  $A -m pa_t2a.exp.regeneration.generate --dataset "$DS" --masks "$MASKS" \
+      ${LIMIT:+--limit "$LIMIT"} --chunk "$c" --nchunk "$CG" --outdir "$WORK/regeneration_$DS"
 done
 for c in $(seq 0 $((CE - 1))); do
-  $A -m pa_t2a.exp.regeneration.factual_eval --dataset "$DS" --chunk "$c" --nchunk "$CE" \
-      --dir "$WORK/factual_$DS"
+  $A -m pa_t2a.exp.regeneration.read --dataset "$DS" --chunk "$c" --nchunk "$CE" \
+      --dir "$WORK/regeneration_$DS"
 done
-$A -m pa_t2a.exp.regeneration.factual_eval --dataset "$DS" --merge \
-    --dir "$WORK/factual_$DS" --out "$OUT/factual_$DS.json"
-$A -m pa_t2a.utils.prepare.tokens --dataset "$DS" --src "$WORK/factual_$DS" --out "$TOKENS"
+$A -m pa_t2a.exp.regeneration.read --dataset "$DS" --merge \
+    --dir "$WORK/regeneration_$DS" --out "$OUT/regeneration_$DS.json"
+$A -m pa_t2a.utils.prepare.tokens --dataset "$DS" --src "$WORK/regeneration_$DS" --out "$TOKENS"
 
 # --- supplementary: single-word regeneration (not a table of the paper)
-$T -m pa_t2a.utils.prepare.regen_picks --dataset "$DS" --n "$NPICK" --skip 0 \
-    --masks "$MASKS" --out "$WORK/regen_methods_$DS/picks.json"
-$A -m pa_t2a.exp.regeneration.regen_methods_gen --seeds 5 \
-    --picks "$WORK/regen_methods_$DS/picks.json" --outdir "$WORK/regen_methods_$DS"
-$P -m pa_t2a.exp.regeneration.regen_methods_eval  --dir "$WORK/regen_methods_$DS" \
-    --out "$OUT/regen_methods_${DS}_passt.json"
-$P -m pa_t2a.exp.regeneration.regen_methods_embed --dir "$WORK/regen_methods_$DS" \
-    --out "$OUT/regen_methods_${DS}_embed.json"
-echo "measure.sh $DS: done -> $OUT"
+$T -m pa_t2a.utils.prepare.single_word_picks --dataset "$DS" --n "$NPICK" --skip 0 \
+    --masks "$MASKS" --out "$WORK/single_word_$DS/picks.json"
+$A -m pa_t2a.exp.regeneration.single_word_gen --seeds 5 \
+    --picks "$WORK/single_word_$DS/picks.json" --outdir "$WORK/single_word_$DS"
+$P -m pa_t2a.exp.regeneration.single_word_eval  --dir "$WORK/single_word_$DS" \
+    --out "$OUT/single_word_${DS}_passt.json"
+$P -m pa_t2a.exp.regeneration.single_word_embed --dir "$WORK/single_word_$DS" \
+    --out "$OUT/single_word_${DS}_embed.json"
+echo "measure.sh $DS: done -> $SETDIR"

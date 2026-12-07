@@ -1,4 +1,4 @@
-clotho (data/scores): 1045 captions, AudioGenX's mask size median 0.466 of the prompt (7 tokens)
+clotho (data/paper/scores): 1045 captions, AudioGenX's mask size median 0.466 of the prompt (7 tokens)
 
 Table 5 -- change from the unmasked prompt under the same five seeds, mean over captions (standard error)
                                          Fid F            Fid CF              KL F             KL CF              ED F             ED CF       ED (CLAP) F      ED (CLAP) CF

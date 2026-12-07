@@ -13,6 +13,23 @@ python -m spacy download en_core_web_sm      # only for the `content` row
 bash scripts/fetch.sh                        # prompt text, AtMan reference; see below
 ```
 
+## Layout
+
+```
+src/pa_t2a/
+  model/ adapters/       AudioGen's likelihood and the removal operators
+  groundtruth/ axes/     removal effects, contamination, the agreement and regeneration axes
+  methods/               ports of AtMan, Chefer et al. and Grad-CAM
+  exp/                   GPU stages: groundtruth/, attribution/, regeneration/
+  utils/tables/          one module per table
+  utils/prepare/         captions, picks, packing masks and sequences
+  checks/                the ports against the authors' own code
+scripts/                 fetch, tables, baseline, check, build_envs, setup_audiogenx, measure
+third_party/audiogenx/   the patches applied to AudioGenX
+reference/               the authors' implementations, the oracle for the checks
+data/                    see "Data"
+```
+
 ## Tables
 
 Rebuilt from the committed per-caption scores — no model and no classifier.
@@ -23,34 +40,34 @@ bash scripts/tables.sh clotho
 bash scripts/tables.sh redraw     # the second AudioCaps draw, see "Data" below
 ```
 
-| paper | module | AudioCaps | Clotho |
+| paper | module (`pa_t2a.utils.tables.*`) | AudioCaps | Clotho |
 |---|---|---|---|
 | Table 1, re-encoding displacement | `displacement` | ✓ | ✓ |
 | Table 2, contamination C(n) | `contamination` | ✓ | ✓ |
 | Table 3, agreement axis | `agreement --size 2/3/4` | ✓ | ✓ |
 | Table 4, the three properties of a removal | `properties` | ✓ | ✓ |
-| Table 5, regeneration axis, factual and counterfactual masks | `factual` | second draw only | ✓ |
+| Table 5, regeneration axis, factual and counterfactual masks | `regeneration` | second draw only | ✓ |
 
 `bash scripts/baseline.sh` rebuilds every table and compares it byte for byte with
 the frozen copy in `data/baseline/`; `md5sum -c data/baseline/MD5SUMS` checks the
 frozen copies themselves.
 
-`regeneration` prints a supplementary single-word check that is **not** a table of
-the paper: each method's most and least important noun is deleted on its own and
-the audio is regenerated.
+`single_word` prints a supplementary check that is **not** a table of the paper:
+each method's most and least important noun is deleted on its own and the audio is
+regenerated.
 
 ### AudioGenX's masks
 
 The AudioGenX row of Table 3 and every row of Table 5 need that method's learned
 masks. The masks behind the paper's numbers were lost; the ones shipped in
-`data/masks/` and `data/redraw/masks/` were trained again with the authors' own
-explainer (`third_party/audiogenx`). The explainer is stochastic, so they agree
+`data/paper/masks/` and `data/redraw/masks/` were trained again with the authors'
+own explainer (`third_party/audiogenx`). The explainer is stochastic, so they agree
 with the published row at the level of a seed, not exactly — Clotho's Table 3
 AudioGenX row is ρ₂ = .5650 against the published .5635. Table 3 skips the row
 unless `--masks` is given:
 
 ```bash
-python -m pa_t2a.utils.tables.agreement --dataset clotho --pos --masks data/masks/clotho.npz
+python -m pa_t2a.utils.tables.agreement --dataset clotho --pos --masks data/paper/masks/clotho.npz
 ```
 
 ## Analyses added in the author response
@@ -61,14 +78,14 @@ ranking of the methods changes can be located.
 | question | module | what is varied |
 |---|---|---|
 | Does the agreement ranking depend on the removal operator? | `operators` | the reference D(v) is rebuilt under AudioGenX's post-softmax mask and under deleting words from the string and re-encoding, for every removal of one to three words |
-| Is the reversal caused by regeneration, or by the reader? | `factual` (ladder) | the same masks are read on the model's likelihood of the fixed sequence, under both operators, then on the model's likelihood of the regenerated audio, then by PaSST |
-| Is it specific to PaSST? | `factual` (CLAP columns) | the regenerated audio is read again with CLAP's general-purpose audio encoder |
+| Is the reversal caused by regeneration, or by the reader? | `regeneration` (ladder) | the same masks are read on the model's likelihood of the fixed sequence, under both operators, then on the model's likelihood of the regenerated audio, then by PaSST |
+| Is it specific to PaSST? | `regeneration` (CLAP columns) | the regenerated audio is read again with CLAP's general-purpose audio encoder |
 
 ```bash
-python -m pa_t2a.utils.tables.operators --dataset clotho --pos
-python -m pa_t2a.utils.tables.factual   --dataset clotho
-PA_T2A_SCORES=data/redraw python -m pa_t2a.utils.tables.operators --dataset test --pos
-PA_T2A_SCORES=data/redraw python -m pa_t2a.utils.tables.factual   --dataset test
+python -m pa_t2a.utils.tables.operators    --dataset clotho --pos
+python -m pa_t2a.utils.tables.regeneration --dataset clotho
+PA_T2A_SET=redraw python -m pa_t2a.utils.tables.operators    --dataset test --pos
+PA_T2A_SET=redraw python -m pa_t2a.utils.tables.regeneration --dataset test
 ```
 
 On both corpora AtMan stays first among the published methods under every
@@ -79,48 +96,55 @@ methods as PaSST does.
 
 ## Data
 
-| directory | what | targets it was measured on |
-|---|---|---|
-| `data/scores/` | every score behind the paper's tables, both corpora, plus Clotho's Table 5 and operator scores | the paper's |
-| `data/redraw/` | a complete second AudioCaps measurement: scores, Table 5 and its sequences, operators, masks | `data/redraw/targets/test_sequences.pt` |
-| `data/targets/` | Clotho's target sequences | the paper's, bit for bit |
-| `data/masks/` | AudioGenX masks for Clotho, re-trained (see above) | the paper's |
-| `data/tokens/` | every sequence Clotho's Table 5 regenerated, in parts below GitHub's file limit; AudioCaps' are in `data/redraw/tokens/` | the paper's |
+A score set is one measurement against one set of target sequences, and every set
+has the same layout. `PA_T2A_SET` picks the set a table reads (`paper` by default).
+
+```
+data/
+  paper/      the paper's measurements, both corpora, and the Clotho analyses of the author response
+  redraw/     a complete second AudioCaps measurement on a new draw of its targets
+    scores/     per-caption scores every table is built from
+    targets/    the fixed target sequences Z the scores were measured against
+    masks/      AudioGenX's masks, one packed file per corpus
+    tokens/     every sequence Table 5 regenerated, in parts below GitHub's file limit
+  baseline/   the frozen output of every table
+  manifest_*.csv   caption keys and hashes (the text itself is fetched)
+```
 
 Every score is the likelihood of a fixed target sequence Z that AudioGen generated
 from the caption. Clotho's targets were generated with a seed per chunk and
-regenerate exactly: φ recomputed on them matches `data/scores` to 0.0. AudioCaps'
-targets came from AudioGenX's `gen_audio.py`, which sets no seed, and are lost; the
-paper's AudioCaps scores in `data/scores` are kept as they were measured. The
-second draw is a seeded regeneration of the same 1000 captions, measured through
-the whole pipeline again. It reproduces the paper's AudioCaps conclusions — the
-ranking of all eleven predictors in Table 3, the contamination profile in Table 2
-— while individual captions differ, because a different audio sample is being
-explained (per-caption φ rankings agree at a median Spearman of 0.69 between the
-draws). The AudioCaps rows of Table 5 and of the operator analysis exist only for
-the second draw.
+regenerate exactly: the shipped `data/paper/targets/clotho_sequences.pt` is
+bit-identical to a fresh generation, and φ recomputed on it matches the paper's
+scores to 0.0. AudioCaps' targets came from AudioGenX's `gen_audio.py`, which sets
+no seed, and are lost, so `data/paper` has no AudioCaps targets, masks or Table 5;
+the paper's AudioCaps scores are kept as they were measured. `data/redraw` is a
+seeded regeneration of the same 1000 captions, measured through the whole pipeline
+again. It reproduces the paper's AudioCaps conclusions — the ranking of all eleven
+predictors in Table 3, the contamination profile in Table 2 — while individual
+captions differ, because a different audio sample is being explained (per-caption φ
+rankings agree at a median Spearman of 0.69 between the draws).
 
 ### What a clone does not contain
 
 Everything the tables are built from is in the repository; nothing is linked from
-outside it. Three things are fetched instead, each for a stated reason:
+outside it. Four things are fetched instead, each for a stated reason:
 
 | what | how | why |
 |---|---|---|
 | caption text | `scripts/fetch.sh`, checked against `data/manifest_*.csv` hashes | the corpora's own terms (see `pa_t2a.utils.prepare.captions`); only the `content` and `ntok` rows read it |
 | AtMan's reference files | `scripts/fetch.sh` | CC BY-NC-SA 4.0 cannot travel in an MIT repository; only the port check reads them |
 | model weights (AudioGen, T5, PaSST, CLAP) | downloaded on first use | only needed to re-compute from the model |
+| AudioSet class names | downloaded on first use from a pinned commit, checked by SHA-256 | the AudioSet ontology is CC BY-SA 4.0; only the single-word check reads them |
 
-The regenerated audio of Table 5 is in `data/tokens/` and `data/redraw/tokens/`, so
-its PaSST and CLAP readout can be redone from a clone without generating anything:
+Because the regenerated audio of Table 5 is in the `tokens/` directories, its PaSST
+and CLAP readout can be redone from a clone without generating anything (it needs
+the audiocraft environment and the AudioGenX tree from "Re-computing from the
+model" to decode the sequences):
 
 ```bash
-PYTHONPATH=audiogenX env/audiogen/bin/python -m pa_t2a.exp.regeneration.factual_eval \
-    --dataset clotho --packed data/tokens --dir out/factual_clotho
+PYTHONPATH=audiogenX env/audiogen/bin/python -m pa_t2a.exp.regeneration.read \
+    --dataset clotho --packed data/paper/tokens --dir out/regeneration_clotho
 ```
-
-which needs the audiocraft environment and the AudioGenX tree (see "Re-computing
-from the model") to decode the sequences, but no generation.
 
 ## Checking the ports
 
@@ -146,8 +170,7 @@ bash scripts/measure.sh clotho        # or test
 ```
 
 The setup script puts the shipped targets in place, and `measure.sh` then writes to
-the score set they belong to: `data/scores` for Clotho, `data/redraw` for
-AudioCaps. It runs every stage in dependency order — removal effects, the three
+the score set they belong to: `data/paper` for Clotho, `data/redraw` for AudioCaps. It runs every stage in dependency order — removal effects, the three
 operators, the attribution methods, AudioGenX's explainer, Table 5 and the
 single-word check. It takes days on one GPU; the chunk loops are independent, so
 split them across machines if you have them. Every generation step is seeded, so a
@@ -157,7 +180,7 @@ with the shipped ones at the level of a seed.
 To check that the whole pipeline runs before committing GPU days to it:
 
 ```bash
-LIMIT=3 OUT=out/smoke WORK=out/smoke_work PY_AUDIOGEN=... PY_PASST=... PY_TABLES=... \
+LIMIT=3 SET=out/smoke WORK=out/smoke_work PY_AUDIOGEN=... PY_PASST=... PY_TABLES=... \
 bash scripts/measure.sh clotho
 ```
 

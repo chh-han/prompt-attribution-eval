@@ -10,8 +10,8 @@
 #                  (requirements-passt.lock)
 #
 # They are separate because PaSST's torchvision breaks the transformers that
-# audiocraft pins. torch comes from the CUDA 12.4 index; built and used on aarch64
-# (GH200) and x86-64. Needs Python 3.11 and uv (https://docs.astral.sh/uv/).
+# audiocraft pins. torch comes from the CUDA 12.4 index. Tested on aarch64 (GH200).
+# Needs Python 3.11 and uv (https://docs.astral.sh/uv/).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DIR=${1:-env}

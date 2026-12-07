@@ -1,32 +1,31 @@
+# Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[co]
 *.egg-info/
-dist/
 build/
+dist/
 .eggs/
 
-# self-contained venv + all redirected caches (never in $HOME)
-env/
+# environments and caches: .venv (pyproject.toml), env/ (scripts/build_envs.sh)
 .venv/
+env/
+.uv-cache/
 
-# SLURM job scripts and their logs. They are site-specific -- a partition, a
-# time limit, a chunk count, a venv path -- and every script they wrap runs
-# directly with the arguments the README records, so nothing is lost by keeping
-# one cluster's submission recipe out of the repository.
-bash/
+# the AudioGenX tree built by scripts/setup_audiogenx.sh
+audiogenX/
+
+# fetched rather than shipped, for licence reasons (see README)
+data/test.csv
+data/clotho.csv
+reference/atman/
+
+# measure.sh's intermediate files, ad-hoc outputs and logs
+work/
+out/
 logs/
 *.log
 
-# measure.sh's intermediate files and ad-hoc outputs
-work/
-out/
-
-# data: audio, EnCodec tokens, targets live on disk via the `datasets` symlink;
-# keep only small text artifacts in the repo
-datasets
-
-# large binaries
+# large binaries -- except what a score set ships in data/<set>/{targets,masks,tokens}
 *.npy
 *.npz
 *.pt
@@ -34,54 +33,13 @@ datasets
 *.wav
 *.flac
 *.mp3
+!data/*/targets/*.pt
+!data/*/masks/*.npz
+!data/*/tokens/*.npz
 
-# JoPA is a separate upstream clone with its own .git — keep in place, never track
-JoPA/
-
+# editors, OS, local settings
 .DS_Store
-.claude/
 *.swp
 *~
-
-# secrets
+.claude/
 .env
-
-# AudioGenX upstream clone (reference only, audiocraft-based)
-audiogenX/
-
-# data/scores carries only what the tables are rebuilt from. Anything larger
-# than that lives outside the repository.
-data/scores/*.npz
-data/scores/*.pt
-data/scores/*.png
-
-# build artefacts
-src/*.egg-info/
-
-# uv-managed analysis environment
-.uv-cache/
-
-# development-time symlinks to assets that are not redistributed here
-audiogenX
-env
-
-
-# reference/atman/ is CC BY-NC-SA 4.0 and is NOT redistributed by this
-# repository. `bash reference/fetch_atman.sh` downloads it here; keeping it
-# ignored is what stops the two licences from mixing.
-reference/atman/
-
-# The caption text belongs to the two corpora, not to this repository.
-# `scripts/fetch_captions.py` rebuilds these from upstream and verifies every
-# caption against the hash in `data/manifest_<corpus>.csv`, which IS tracked.
-data/test.csv
-data/clotho.csv
-
-# Shipped despite the binary rules above: the fixed target sequences the scores
-# were measured against, and the AudioGenX masks, packed one file per corpus.
-!data/targets/*.pt
-!data/redraw/targets/*.pt
-!data/masks/*.npz
-!data/redraw/masks/*.npz
-!data/tokens/*.npz
-!data/redraw/tokens/*.npz

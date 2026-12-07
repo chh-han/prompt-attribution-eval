@@ -8,7 +8,7 @@ Emits, per caption, each method's (top, bottom) pick and the DISTINCT set of
 columns to generate -- methods agree on the top word 43% of the time, and a
 shared pool avoids generating the same ablation twice.
 
-    python -m pa_t2a.utils.prepare.regen_picks --dataset test --out picks.json
+    python -m pa_t2a.utils.prepare.single_word_picks --dataset test --out picks.json
 """
 import argparse, json, os, re
 import numpy as np, torch
@@ -23,7 +23,7 @@ def main() -> int:
     ap.add_argument("--dataset", default="test", choices=sorted(CORPORA))
     ap.add_argument("--n", type=int, default=150)
     ap.add_argument("--skip", type=int, default=100)
-    ap.add_argument("--out", default="datasets/regen_methods/picks.json")
+    ap.add_argument("--out", default="work/single_word/picks.json")
     ap.add_argument("--masks", default=None,
                     help="AudioGenX masks, the explainer's <ds>_fast directory or a packed "
                          ".npz; default: the packed masks of the score set in use")

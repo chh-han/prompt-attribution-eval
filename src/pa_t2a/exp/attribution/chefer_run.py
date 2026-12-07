@@ -8,7 +8,7 @@ real checkpoint.
 
     python -m pa_t2a.exp.attribution.chefer_run --dataset test --verify
     python -m pa_t2a.exp.attribution.chefer_run --dataset test --limit 1000 \
-        --out data/scores/chefer_test_1000.json
+        --out data/paper/scores/chefer_test_1000.json
 """
 import argparse, json, os, sys, time
 import pandas as pd, torch, torch.nn.functional as F

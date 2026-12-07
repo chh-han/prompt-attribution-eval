@@ -20,14 +20,14 @@ be scored at this size, not only checked for contamination.
 
     # one chunk of sixteen; run 0..15 and the table merges them
     python -m pa_t2a.exp.groundtruth.removal_n --dataset test --size 4 --chunk 0 --nchunk 16 \
-        --out data/scores/removal_four_test_c0of16.json
+        --out data/paper/scores/removal_four_test_c0of16.json
 
 `--operator` measures the same removals under another removal operator, which
 `pa_t2a.utils.tables.operators` scores the agreement axis against:
 
     python -m pa_t2a.exp.groundtruth.removal_n --dataset clotho --sizes 1,2,3 \
         --operator reencode --chunk 0 --nchunk 16 \
-        --out data/scores/removal_reencode_clotho_c0of16.json
+        --out data/paper/scores/removal_reencode_clotho_c0of16.json
 """
 
 import argparse
