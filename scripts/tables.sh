@@ -19,6 +19,7 @@ if [ "$DS" = redraw ]; then
     done
     $T.regeneration  --dataset test                                  # Table 5 and the ladder
     $T.operators     --dataset test --pos                            # three removal operators
+    $T.predicted_size --dataset test                                 # Table 3 at AudioGenX's mask size
     $T.single_word   --dataset test                                  # supplementary, not in the paper
     $T.expansion     --dataset test
     exit 0
@@ -33,8 +34,9 @@ $T.properties    --size 4                                            # Table 4
 if [ "$DS" = clotho ]; then
     $T.regeneration --dataset clotho                                 # Table 5 and the ladder
     $T.operators    --dataset clotho --pos                           # three removal operators
+    $T.predicted_size --dataset clotho                               # Table 3 at AudioGenX's mask size
 else
-    echo "Table 5 and the operator analysis for AudioCaps exist for the second draw only:"
+    echo "Table 5 and the author-response analyses for AudioCaps exist for the second draw only:"
     echo "    bash scripts/tables.sh redraw"
 fi
 $T.single_word   --dataset "$DS"                                     # supplementary, not in the paper

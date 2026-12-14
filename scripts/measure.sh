@@ -54,9 +54,9 @@ P=$(abs "${PY_PASST:-python}")     # PaSST, the audio classifier
 T=$(abs "${PY_TABLES:-python}")    # the CPU analysis environment
 
 if [ -n "$LIMIT" ]; then
-    RUN_N=$LIMIT; NPICK=$LIMIT; C3=1; C4=1; C5=1; COP=1; CX=1; CG=1; CE=1
+    RUN_N=$LIMIT; NPICK=$LIMIT; C3=1; C4=1; C5=1; COP=1; CS=1; CX=1; CG=1; CE=1
 else
-    RUN_N=$N; C3=8; C4=16; C5=8; COP=16; CX=8; CG=32; CE=8
+    RUN_N=$N; C3=8; C4=16; C5=8; COP=16; CS=32; CX=8; CG=32; CE=8
 fi
 LIM=(--limit "$RUN_N")
 
@@ -107,6 +107,12 @@ for c in $(seq 0 $((CX - 1))); do
   (cd "$AGX" && $A explain_fast.py --dataset "$DS" --start $((c * CH)) --end $(((c + 1) * CH)))
 done
 $A -m pa_t2a.utils.prepare.masks --src "$AGX/results/${DS}_fast" --n "$RUN_N" --out "$MASKS"
+
+# --- Table 3's removals at the size AudioGenX's masks predict (author response)
+for c in $(seq 0 $((CS - 1))); do
+  $A -m pa_t2a.exp.groundtruth.removal_agx_size --dataset "$DS" ${LIMIT:+--limit "$LIMIT"} \
+      --chunk "$c" --nchunk "$CS" --out "$OUT/removal_agxsize_${DS}_c${c}of${CS}.json"
+done
 
 # --- Table 5: regeneration under the factual and counterfactual masks
 for c in $(seq 0 $((CG - 1))); do

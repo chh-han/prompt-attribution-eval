@@ -1,0 +1,22 @@
+clotho (data/paper/scores): 1045 captions, scored against removals of the size AudioGenX predicts (207,171 removals, 496 captions enumerated in full)
+  mask size as a share of the prompt: median 0.466 | words removed n: median 5, mean 5.33, range 1..12 | n/L median 0.462
+  captions per n: {1: 2, 2: 26, 3: 95, 4: 224, 5: 262, 6: 192, 7: 143, 8: 67, 9: 17, 10: 10, 11: 4, 12: 3}
+  contamination D(v) > D(all): macro 5.56%, micro 5.29%
+
+  attainment A = (rho - rho_random) / (rho_phi - rho_random), rho_random = mean of 200 draws
+  predictor                               SUM rho       A              95% CI  MEAN rho       A              95% CI     n   unit
+  phi (exact LOO)                          +0.8941  100.0%  [+0.887,+0.900]   +0.8941  100.0%  [+0.887,+0.900]  1045   word
+  AtMan, target word only                  +0.8848   99.0%  [+0.877,+0.892]   +0.8335   93.2%  [+0.822,+0.845]  1045  token
+  phi, post-softmax mask                   +0.8707   97.4%  [+0.863,+0.879]   +0.8707   97.4%  [+0.863,+0.879]  1045   word
+  AtMan                                    +0.6363   71.2%  [+0.619,+0.656]   +0.5508   61.7%  [+0.519,+0.576]  1045  token
+  AudioGenX                                +0.5642   63.2%  [+0.551,+0.576]   +0.3963   44.4%  [+0.378,+0.415]  1045  token
+  Chefer et al.                            +0.5228   58.6%  [+0.501,+0.540]   +0.4203   47.1%  [+0.395,+0.446]  1045  token
+  content, one bit                         +0.4137   46.4%  [+0.400,+0.425]   +0.4137   46.4%  [+0.400,+0.425]  1045   word
+  ntok, tokens per word                    +0.4049   45.4%  [+0.384,+0.430]   +0.4049   45.4%  [+0.384,+0.430]  1023   word
+  Grad-CAM-a                               +0.1352   15.3%  [+0.112,+0.167]   +0.0471    5.5%  [+0.028,+0.064]  1044  token
+  Grad-CAM-e                               +0.2179   24.5%  [+0.184,+0.245]   +0.1123   12.7%  [+0.087,+0.140]  1042  token
+  Random                                   -0.0019    0.0%                     -0.0019    0.0%
+
+  AtMan - AudioGenX, difference of median rho on the captions both score, 95% bootstrap interval (2000 resamples)
+    sum   +0.0721  [+0.0507, +0.0948]  ahead: AtMan   (n=1045; AtMan higher on 59.1% of captions)
+    mean  +0.1545  [+0.1209, +0.1824]  ahead: AtMan   (n=1045; AtMan higher on 67.5% of captions)

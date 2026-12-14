@@ -26,6 +26,7 @@ for ds in test clotho; do
 done
 run regeneration_clotho.txt          $M.regeneration --dataset clotho
 run operators_clotho.txt             $M.operators --dataset clotho --pos
+run predicted_size_clotho.txt        $M.predicted_size --dataset clotho
 R=PA_T2A_SET=redraw
 K="--masks data/redraw/masks/test.npz"
 run redraw_contamination_test.txt    $R $M.contamination --dataset test
@@ -36,6 +37,7 @@ run redraw_expansion_test.txt        $R $M.expansion --dataset test
 run redraw_single_word_test.txt      $R $M.single_word --dataset test
 run redraw_regeneration_test.txt     $R $M.regeneration --dataset test
 run redraw_operators_test.txt        $R $M.operators --dataset test --pos
+run redraw_predicted_size_test.txt   $R $M.predicted_size --dataset test
 
 if [ "${1:-}" = --write ]; then
     cp "$TMP"/*.txt "$B"/

@@ -79,16 +79,22 @@ ranking of the methods changes can be located.
 |---|---|---|
 | Does the agreement ranking depend on the removal operator? | `operators` | the reference D(v) is rebuilt under AudioGenX's post-softmax mask and under deleting words from the string and re-encoding, for every removal of one to three words |
 | Is the reversal caused by regeneration, or by the reader? | `regeneration` (ladder) | the same masks are read on the model's likelihood of the fixed sequence, under both operators, then on the model's likelihood of the regenerated audio, then by PaSST |
+| Does the agreement ranking hold at the mask size AudioGenX predicts? | `predicted_size` | Table 3 with one change: for each caption the removals have the size of AudioGenX's own mask, n = round(mean(mask) · L) words, instead of 2, 3 or 4 for every caption (up to 256 removals per caption, all of them when there are fewer) |
 | Is it specific to PaSST? | `regeneration` (CLAP columns) | the regenerated audio is read again with CLAP's general-purpose audio encoder |
 
 ```bash
-python -m pa_t2a.utils.tables.operators    --dataset clotho --pos
-python -m pa_t2a.utils.tables.regeneration --dataset clotho
-PA_T2A_SET=redraw python -m pa_t2a.utils.tables.operators    --dataset test --pos
-PA_T2A_SET=redraw python -m pa_t2a.utils.tables.regeneration --dataset test
+python -m pa_t2a.utils.tables.predicted_size --dataset clotho
+python -m pa_t2a.utils.tables.operators      --dataset clotho --pos
+python -m pa_t2a.utils.tables.regeneration   --dataset clotho
+PA_T2A_SET=redraw python -m pa_t2a.utils.tables.predicted_size --dataset test
+PA_T2A_SET=redraw python -m pa_t2a.utils.tables.operators      --dataset test --pos
+PA_T2A_SET=redraw python -m pa_t2a.utils.tables.regeneration   --dataset test
 ```
 
-On both corpora AtMan stays first among the published methods under every
+On both corpora AtMan stays ahead of AudioGenX at the size AudioGenX's own mask
+predicts (ρ .636 against .564 on Clotho, .782 against .538 on the second AudioCaps
+draw, under the sum; the paired bootstrap interval of the difference excludes zero
+under both aggregations); AtMan stays first among the published methods under every
 operator and both aggregations; AudioGenX does not overtake it while the reader
 is the model's own likelihood, even on regenerated audio; it leads only once an
 external audio representation reads the change, and CLAP orders all five
