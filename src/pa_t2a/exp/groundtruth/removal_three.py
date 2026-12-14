@@ -30,7 +30,7 @@ This script closes both by enumerating EVERY triple:
 
 REUSED, NOT RECOMPUTED
 ----------------------
-D(j) and D(j,k) come from `data/scores/removal_two_*.json` -- the same fp32
+D(j) and D(j,k) come from `data/paper/scores/removal_two_*.json` -- the same fp32
 run. f(full) and every D(j) are recomputed anyway and checked against the stored
 values; the max deviation is printed and a deviation above --tol is a hard
 failure, because a silent mismatch would corrupt I3 while leaving it plausible.
@@ -163,7 +163,7 @@ def main() -> int:
                   + d1[j] + d1[k] + d1[l])
             triples.append([j, k, l, d3, i3])
 
-        rows.append({"index": ci, "caption": cap, "L": L, "f_full": f0,
+        rows.append({"index": ci, "L": L, "f_full": f0,
                      "d_all": d_all, "d_empty": d_empty, "d1": d1,
                      "triples": triples})
         if len(rows) < 3 or len(rows) % 10 == 0:

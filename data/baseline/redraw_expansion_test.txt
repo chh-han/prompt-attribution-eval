@@ -1,0 +1,19 @@
+test: 995 captions, 279425 enumerated triples
+
+
+Truncation — reconstructing the enumerated triples
+  median |phi| 0.00252   |I2| 0.00037   |I3| 0.00007
+  |I2|/|phi| 0.147   |I3|/|phi| 0.026
+                     order 1   order 2   order 3
+  R2 overall          0.8970    0.9933    1.0000
+  R2 per caption      0.7649    0.9894    1.0000   (n=944 captions with >=4 triples)
+  order 3 is exact by construction: max |D(jkl) - expansion| = 0.000e+00
+
+Additivity at order 2 — per-caption R2 of phi(j)+phi(k) vs D(j,k)
+  +0.8939 [+0.8831,+0.9028] (n=995)
+
+Worked example — caption 0, removing words (5, 6, 7)
+  measured D   0.0229
+  order 1      0.0159   error 0.0070
+  order 2      0.0225   error 0.0004
+  I3           0.0004   <- equals the order-2 error

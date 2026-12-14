@@ -3,7 +3,7 @@
 WHY THE CAPTIONS ARE NOT IN THIS REPOSITORY
 -------------------------------------------
 `content` and `ntok` are computed from the words of a caption, so the analysis
-needs the text. It used to sit inside `data/scores/*.json`, which made the
+needs the text. It used to sit inside the score files, which made the
 repository a redistribution of 2,025 captions from two corpora whose terms are
 neither MIT nor identical to each other: AudioCaps states academic use only, and
 Clotho's caption CSVs are under a Tampere University licence that its own Zenodo

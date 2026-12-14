@@ -7,7 +7,7 @@ against removals of exactly that many words instead of pairs.
     python -m pa_t2a.utils.tables.agreement --dataset clotho --pos --size 4
 
 `--picks FILE` narrows the corpus to the single-word axis's eligible captions,
-for the sample-matched version of the table. `pa_t2a.utils.prepare.regen_picks`
+for the sample-matched version of the table. `pa_t2a.utils.prepare.single_word_picks`
 writes that file and it is not in this repository, so there is no path worth
 showing here -- the example used to name one that does not exist.
 """
@@ -40,7 +40,7 @@ def build(corpus, results_dir, mask_dir, with_content):
         "phi": predictors.GroundTruth("phi"),
         "ntok": predictors.TokenCount("ntok"),
         "loo_post_softmax": predictors.StoredWordScores(
-            "loo_post_softmax", f"{results_dir}/postsoftmax_{ds}_{n}.json", "eq2_occl_word"),
+            "loo_post_softmax", f"{results_dir}/loo_postsoftmax_{ds}_{n}.json", "eq2_occl_word"),
         "atman_target_only": predictors.StoredTokenScores(
             "atman_target_only", f"{results_dir}/atman_{ds}_{n}.json", "atman_nc"),
         "atman_neighbours": predictors.StoredTokenScores(

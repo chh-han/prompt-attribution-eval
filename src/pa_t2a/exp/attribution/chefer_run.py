@@ -8,7 +8,7 @@ real checkpoint.
 
     python -m pa_t2a.exp.attribution.chefer_run --dataset test --verify
     python -m pa_t2a.exp.attribution.chefer_run --dataset test --limit 1000 \
-        --out data/scores/chefer_test_1000.json
+        --out data/paper/scores/chefer_test_1000.json
 """
 import argparse, json, os, sys, time
 import pandas as pd, torch, torch.nn.functional as F
@@ -91,7 +91,7 @@ def main() -> int:
         T = R.shape[0]
         keep = torch.ones(T, dtype=torch.bool); keep[:HEAD_SPECIAL] = False
         keep[T - TAIL_SPECIAL:] = False
-        rows.append({"index": ci, "caption": caps[ci], "J": J, "f_full": base,
+        rows.append({"index": ci, "J": J, "f_full": base,
                      "chefer": R[keep].mean(0).cpu().tolist()})
         del got, R
         torch.cuda.empty_cache()

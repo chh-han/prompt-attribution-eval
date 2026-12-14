@@ -98,21 +98,38 @@ class ExplainerMask(Predictor):
     unit = "token"
 
     def __init__(self, name: str, mask_dir: str):
+        """`mask_dir` is either the explainer's output directory of `<i>.pth`
+        files, or one `.npz` packed from it by `pa_t2a.utils.prepare.masks`."""
         super().__init__(name)
         self.mask_dir = mask_dir
+        self._packed = None
 
     def available(self) -> bool:
+        if self.mask_dir.endswith(".npz"):
+            return os.path.isfile(self.mask_dir)
         return os.path.isdir(self.mask_dir) and bool(os.listdir(self.mask_dir))
 
-    def word_scores(self, corpus, index, convention):
+    def mask(self, index):
+        if self.mask_dir.endswith(".npz"):
+            if self._packed is None:
+                self._packed = np.load(self.mask_dir)
+            key = str(index)
+            if key not in self._packed:
+                raise FileNotFoundError(
+                    f"AudioGenX mask missing: caption {index} in {self.mask_dir}. This "
+                    f"row cannot be scored on a subset of the corpus.")
+            return self._packed[key].astype(np.float32)
         import torch
         path = os.path.join(self.mask_dir, f"{index}.pth")
         if not os.path.exists(path):
             raise FileNotFoundError(
                 f"AudioGenX mask missing: {path}. This row cannot be scored on a "
                 f"subset of the corpus; supply the masks or drop the predictor.")
-        mask = torch.load(path, map_location="cpu", mmap=True,
+        return torch.load(path, map_location="cpu", mmap=True,
                           weights_only=True)["mask"].float().numpy()
+
+    def word_scores(self, corpus, index, convention):
+        mask = self.mask(index)
         steps, n_tokens = mask.shape
         cols = corpus.word_columns(index)
         if max(max(c) for c in cols) >= n_tokens:

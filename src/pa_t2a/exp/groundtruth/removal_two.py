@@ -45,7 +45,7 @@ The cheap region is still the exact region -- for a different reason than stated
 COST: 1 + L + L(L-1)/2 forwards per caption, ~10 s at L=10 on a GH200.
 
     python -m pa_t2a.exp.groundtruth.removal_two --dataset test --limit 1000 --fp32 \
-        --out data/scores/removal_two_test.json
+        --out data/paper/scores/removal_two_test.json
 """
 
 import argparse
@@ -140,8 +140,9 @@ def main() -> int:
                 d2 = f0 - score(inst, drop_rows(inst.cond_tensors, cols[j] + cols[k]))
                 pairs.append([j, k, d2, d2 - d1[j] - d1[k]])       # d(j,k), I(j,k)
 
-        rows.append({"index": ci, "caption": cap, "L": L, "f_full": f0,
-                     "words": [cap[s:e] for s, e in spans],
+        # no caption text in a stored record: the corpora's terms are not this
+        # repository's (see pa_t2a.utils.prepare.captions)
+        rows.append({"index": ci, "L": L, "f_full": f0,
                      "ntok": [len(c) for c in cols],
                      "d1": d1, "pairs": pairs})
         if ci < 3 or ci % 20 == 0:
